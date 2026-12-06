@@ -21,10 +21,21 @@ def get(x):
     else: return x['t'],None
     time.sleep(0.15)
     rec=json.loads(r.stdout).get("filings",{}).get("recent",{})
-    out=[]; cik=int(x['cik'])
+    out=[]; cik=int(x['cik']); key={}
+    def link(i):
+        acc=rec["accessionNumber"][i]; return f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-','')}/"
     for i,form in enumerate(rec.get("form",[])):
         d=rec["filingDate"][i]
-        if d<cut: break
+        its=(rec.get("items",[""]*len(rec["form"]))[i] or "")
+        slot=None
+        if form in ("10-K","20-F","40-F"): slot="annual"
+        elif form=="10-Q": slot="quarterly"
+        elif form=="DEF 14A": slot="proxy"
+        elif form in ("8-K","6-K") and "2.02" in its: slot="results"
+        elif form=="8-K" and "7.01" in its: slot="fd"
+        if slot and slot not in key:
+            key[slot]={"d":d,"f":form,"u":f"https://www.sec.gov/Archives/edgar/data/{cik}/{rec['accessionNumber'][i].replace('-','')}/{rec['primaryDocument'][i]}","x":link(i),"p":rec.get("reportDate",[""]*len(rec["form"]))[i]}
+        if d<cut or len(out)>=25: continue
         if form not in KEEP: continue
         acc=rec["accessionNumber"][i]; doc=rec["primaryDocument"][i]
         items=[s.strip() for s in (rec.get("items",[""]*len(rec["form"]))[i] or "").split(",") if s.strip()]
@@ -36,12 +47,14 @@ def get(x):
         e={"d":d,"f":form,"t":desc,"u":f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-','')}/{doc}"}
         if items: e["i"]=items
         out.append(e)
-        if len(out)>=25: break
+    KEY[x['t']]=key
     return x['t'],out
+KEY={}
 res={}
 with cf.ThreadPoolExecutor(3) as ex:
     for t,o in ex.map(get,u):
         if o is not None: res[t]=o
 json.dump(res,open("filings.json","w"),separators=(",",":"))
+json.dump(KEY,open("keyfilings.json","w"),separators=(",",":"))
 print("filings for",len(res),"companies;",sum(len(v) for v in res.values()),"filings")
 if len(res)<0.8*len(u): sys.exit("Too many filings fetch failures")

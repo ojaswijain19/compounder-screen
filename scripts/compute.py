@@ -598,6 +598,8 @@ rows=[]; issues={}; details={}
 PROF=json.load(open('profiles.json')) if os.path.exists('profiles.json') else {}
 FIL=json.load(open('filings.json')) if os.path.exists('filings.json') else {}
 SEG=json.load(open('segments.json')) if os.path.exists('segments.json') else {}
+KF=json.load(open('keyfilings.json')) if os.path.exists('keyfilings.json') else {}
+WEB=json.load(open('websites.json')) if os.path.exists('websites.json') else {}
 for x in u:
     t=x['t']; row=dict(t=t,n=x['name'],s=x['sector'] or '',sub=x.get('sub',''),ix=x['idx'],cik=x['cik'])
     if t in held: row['own']='held'
@@ -744,6 +746,9 @@ def cl(o):
 have={r['t'] for r in rows}
 for t,p in PROF.items():
     if t in have: details.setdefault(t,{})['pf']=p
+for t in have:
+    if KF.get(t): details.setdefault(t,{})['kf']=KF[t]
+    if WEB.get(t): details.setdefault(t,{})['web']=WEB[t]
 for t,s in SEG.items():
     if t in have: details.setdefault(t,{})['sg']=s
 

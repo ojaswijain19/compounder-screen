@@ -350,6 +350,28 @@ body.noexp .stbl td.l small, body.noexp .xp{display:none}
 .sens td.up{background:var(--positive-soft)} .sens td.dn{background:var(--negative-soft)}
 .sens td.cur{outline:2px solid var(--ink);outline-offset:-2px;font-weight:700}
 @media (max-width:640px){.bbody{grid-template-columns:64px minmax(0,1fr)}.bwrap{height:200px}.crow{grid-template-columns:minmax(0,1fr)}.clab{padding-top:0}}
+.olinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.olinks a{display:flex;flex-direction:column;gap:1px;border:1px solid var(--rule);background:var(--paper-raised);padding:8px 12px;border-radius:6px;text-decoration:none;color:var(--ink);min-width:0}
+.olinks a:hover{border-color:var(--accent)}
+.olinks b{font-size:13.5px;font-weight:600} .olinks span{font-size:12px;color:var(--ink-muted)}
+.kfg{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.kfc{border:1px solid var(--rule);background:var(--paper-raised);padding:14px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.kfc .ff{align-self:flex-start;font:700 10.5px/1.6 var(--f-body);letter-spacing:.05em;text-transform:uppercase;background:var(--paper-sunken);color:var(--ink-muted);border-radius:3px;padding:0 6px}
+.kfc .ff.k8{background:var(--accent-soft);color:var(--accent)}
+.kfc b{font-size:15px} .kfc small{font-size:12.5px;color:var(--ink-muted);line-height:1.4}
+.kfc .kd{font:12px var(--f-mono);color:var(--ink-muted)}
+.kfc .kl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;font-weight:600;margin-top:auto;padding-top:4px}
+.vd{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.vd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.vdc{border:1px solid var(--rule);background:var(--paper-raised);padding:14px 16px;border-top:3px solid var(--positive)}
+.vdc.vneg{border-top-color:var(--negative)}
+.vdc h4{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--positive)} .vdc.vneg h4{color:var(--negative)}
+.vdc ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14.5px;line-height:1.45}
+.rv{margin-top:16px;border:1px solid var(--rule);padding:14px 16px}
+.rv h4{margin:0;font-size:15px;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rvg{display:flex;flex-wrap:wrap;gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:8px}
+.rvr{flex:1 1 140px;background:var(--paper);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.rvr span{font-size:11.5px;font-weight:700;color:var(--ink-muted)} .rvr b{font-family:var(--f-mono);font-size:18px;font-weight:600} .rvr em{font-style:normal;font-size:12.5px;color:var(--ink-muted)}
 .back{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:14px;text-decoration:none;margin-bottom:12px}
 .sp-head{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);padding-bottom:18px;border-bottom:2px solid var(--ink)}
 @media (min-width:820px){.sp-head{grid-template-columns:minmax(0,1fr) auto;align-items:end}}
@@ -1236,6 +1258,7 @@ function renderAbout(r,pf,dd){
     <div class="bchips">${chips(P.verb||'Makes',P.makes)}${chips('For',P.uses)}</div>
     <div class="facts3">${facts.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
     ${mixes?`<div class="mixes">${mixes}</div>`:''}
+    ${officialLinks(r,dd)}
     ${pf&&pf.ab&&pf.src!=='sec'?`<details class="fulld"><summary>Read the full description</summary><p></p><small>Source: ${src}</small></details>`:pf&&pf.src==='sec'?`<p class="xp">Source: ${src}.</p>`:''}`;
   el.querySelector('.bhead').textContent=head;
   const bl=el.querySelector('.bline'); if(bl)bl.textContent=P.line;
@@ -1402,6 +1425,90 @@ function renderValue(r){
   calc();
 }
 
+
+/* ---------- official sources ---------- */
+const KFL={annual:['Annual report','Full-year audited results, business description, risks'],quarterly:['Quarterly report','Latest quarter’s financial statements and management discussion'],results:['Results release','Earnings press release; slides, if any, are in the exhibits'],fd:['Investor update','Regulation FD filing: often an investor presentation or announcement'],proxy:['Proxy statement','Executive pay, board, shareholder votes']};
+const hostOf=u=>{ try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return u; } };
+function officialLinks(r,dd){
+  const kf=(dd||{}).kf||{}, web=(dd||{}).web, edgar=`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${r.cik}&type=&dateb=&owner=include&count=40`;
+  const L=[]; if(web)L.push([web,'Company website',hostOf(web)]);
+  if(kf.annual)L.push([kf.annual.u,'Latest '+kf.annual.f,fmtDate(kf.annual.d)]);
+  if(kf.quarterly)L.push([kf.quarterly.u,'Latest 10-Q',fmtDate(kf.quarterly.d)]);
+  if(kf.results)L.push([kf.results.x,'Results release',fmtDate(kf.results.d)]);
+  L.push([edgar,'All SEC filings','EDGAR']);
+  return `<div class="olinks">${L.map(([u,a,b])=>`<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(a)} ↗</b><span>${esc(b)}</span></a>`).join('')}</div>`;
+}
+function renderOfficial(r,dd,fl){
+  const box=$('#filingsBox'); if(!box)return;
+  const kf=(dd||{}).kf||{}, web=(dd||{}).web; fl=fl||[];
+  const edgar=`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${r.cik}&type=&dateb=&owner=include&count=40`;
+  const cards=['results','annual','quarterly','fd','proxy'].filter(k=>kf[k]).map(k=>{ const f=kf[k], L=KFL[k]; return `<div class="kfc"><span class="ff ${k==='results'||k==='fd'?'k8':''}">${esc(f.f)}</span><b>${L[0]}</b><small>${L[1]}</small><span class="kd">Filed ${fmtDate(f.d)}${f.p&&k!=='results'&&k!=='fd'?` · period ${fmtDate(f.p)}`:''}</span><span class="kl"><a href="${esc(f.u)}" target="_blank" rel="noopener">Read document ↗</a><a href="${esc(f.x)}" target="_blank" rel="noopener">All files &amp; exhibits ↗</a></span></div>`; }).join('');
+  box.hidden=false; let all=false;
+  const draw=()=>{ const list=all?fl:fl.slice(0,8);
+    box.innerHTML=`<header><div><span class="kick">Primary sources</span><h3>Official filings, presentations &amp; calls</h3><p class="why">Straight from the company and the SEC. Every number on this page traces back to these documents.</p></div></header>
+      <div class="kfg">${cards}<div class="kfc"><span class="ff">IR</span><b>Presentations &amp; earnings calls</b><small>Call webcasts, transcripts and slide decks are posted on the company's investor relations site, reached from its website. They are not filed with the SEC, except slides attached to a results or investor-update filing.</small><span class="kl">${web?`<a href="${esc(web)}" target="_blank" rel="noopener">${esc(hostOf(web))} ↗</a>`:''}<a href="${edgar}" target="_blank" rel="noopener">All SEC filings ↗</a></span></div></div>
+      ${fl.length?`<h4 class="sub4">Filed in the last 120 days</h4><p class="cap">8-K labels say what the company reported.</p><ul class="filings">${list.map(f=>filingRow(f,false)).join('')}</ul>${fl.length>8?`<p style="margin:10px 0 0"><button class="linkbtn" type="button" id="flMore">${all?'Show fewer':'Show all '+fl.length}</button></p>`:''}`:''}`;
+    const b=$('#flMore'); if(b)b.addEventListener('click',()=>{all=!all; draw();}); };
+  draw();
+}
+
+/* ---------- verdict: 3 positives, 3 negatives, latest results review ---------- */
+function verdictPoints(r,dd){
+  const P=[], N=[], pc=v=>(v*100).toFixed(0)+'%', c=isN(r.cagr5)?r.cagr5:r.cagr3, yrs=isN(r.cagr5)?5:3;
+  const b=(dd||{}).bs||{}, items=b.items||[], it=id=>items.find(z=>z[0]===id);
+  if(isN(c)&&c>0.08)P.push([c*40,`Revenue has compounded ${pc(c)} a year over ${yrs} years.`]);
+  if(isN(c)&&isN(r.rg)&&r.rg>c+0.05&&r.rg>0.1)P.push([6+r.rg*10,`Growth is accelerating: ${pc(r.rg)} over the last 12 months.`]);
+  if(isN(r.gcons)&&r.gcons>=1)P.push([4,'Revenue grew in every one of the last 5 years.']);
+  if(!r.bank&&isN(r.dopm3)&&r.dopm3>0.02)P.push([5+r.dopm3*60,`Operating margin is up ${(r.dopm3*100).toFixed(0)} points in 3 years, to ${pc(r.opm)}.`]);
+  if(isN(r.ret5)&&r.ret5>0.15)P.push([r.ret5*30,`${r.bank?'Return on equity':'Return on capital'} has averaged ${pc(r.ret5)}: a sign of a real competitive edge.`]);
+  if(!r.bank&&isN(r.fcfam)&&r.fcfam>0.15)P.push([r.fcfam*25,`Turns ${pc(r.fcfam)} of revenue into free cash, even after stock pay.`]);
+  if(!r.bank&&isN(r.netdebt)&&r.netdebt<0)P.push([4+(isN(r.mc)?Math.min(4,-r.netdebt/r.mc*40):0),`Holds ${money(-r.netdebt)} more cash than debt.`]);
+  if(isN(r.shch3)&&r.shch3<-0.01)P.push([3+(-r.shch3)*100,`Buybacks are shrinking the share count ${(-r.shch3*100).toFixed(1)}% a year.`]);
+  if(isN(r.psh)&&r.psh<=0.3)P.push([5+(0.3-r.psh)*20,`Valuation sits in the cheapest ${Math.max(5,Math.round(r.psh*100))}% of its own 5-year range.`]);
+  if(r.peak)N.push([12,`Cyclical business that may be near a peak: ${r.peakwhy}.`]);
+  if(isN(r.rg)&&r.rg<0)N.push([8+(-r.rg)*30,`Revenue fell ${pc(-r.rg)} over the last 12 months.`]);
+  else if(isN(c)&&isN(r.rg)&&r.rg<c-0.07)N.push([5+(c-r.rg)*15,`Growth is slowing: ${pc(r.rg)} over the last 12 months vs ${pc(c)} a year over ${yrs} years.`]);
+  if(!r.bank&&isN(r.dopm3)&&r.dopm3<-0.02)N.push([5+(-r.dopm3)*60,`Operating margin is down ${(-r.dopm3*100).toFixed(0)} points in 3 years.`]);
+  if(isN(r.psh)&&r.psh>=0.75)N.push([5+(r.psh-0.75)*20,`Valuation is near the top of its own 5-year range (${Math.round(r.psh*100)}th percentile).`]);
+  if(isN(r.ps)&&r.ps>15)N.push([4+Math.min(6,r.ps/10),`Priced at ${r.ps.toFixed(0)}× sales: high expectations are built in.`]);
+  if(!r.bank&&isN(r.nde)&&r.nde>2.5)N.push([4+r.nde,`Net debt is ${r.nde.toFixed(1)}× EBITDA.`]);
+  if(isN(r.shch3)&&r.shch3>0.02)N.push([4+r.shch3*100,`Dilution: the share count is rising ${(r.shch3*100).toFixed(1)}% a year.`]);
+  if(isN(r.sbc)&&r.sbc>0.08)N.push([3+r.sbc*30,`Stock pay is ${pc(r.sbc)} of revenue, a real cost to owners.`]);
+  if(!r.bank&&isN(r.fcfa)&&r.fcfa<0)N.push([7,'Free cash flow is negative after stock pay.']);
+  if(isN(r.ret5)&&r.ret5<0.07)N.push([5,`${r.bank?'Return on equity':'Return on capital'} averages only ${pc(r.ret5)}.`]);
+  const ar=it('ar'), inv=it('inv');
+  if(ar&&isN(ar[3])&&ar[3]>0&&isN(r.rg)){ const g=ar[2]/ar[3]-1; if(g>r.rg+0.25&&g>0.3)N.push([4+(g-r.rg)*5,`Receivables grew ${pc(g)} in a year vs ${pc(r.rg)} revenue growth: check how fast customers are paying.`]); }
+  if(inv&&isN(inv[3])&&inv[3]>0&&isN(r.rg)){ const g=inv[2]/inv[3]-1; if(g>r.rg+0.25&&g>0.3)N.push([4+(g-r.rg)*5,`Inventory grew ${pc(g)} in a year vs ${pc(r.rg)} revenue growth: watch for a build-up.`]); }
+  const sg=((dd||{}).sg||{}).a; if(sg){ const L=(sg.seg&&sg.seg.length>=2?sg.seg:sg.prod)||[]; const top=L.slice().sort((a,b)=>b[1]-a[1])[0]; if(top&&sg.rev&&top[1]/sg.rev>0.65)N.push([3,`Concentrated: ${top[0]} is ${pc(top[1]/sg.rev)} of revenue.`]); }
+  const gwi=(it('gw')?it('gw')[2]:0)+(it('intg')?it('intg')[2]:0), A=b.tot&&b.tot.assets?b.tot.assets[0]:null;
+  if(A&&gwi/A>0.35)N.push([3,`Goodwill and intangibles are ${pc(gwi/A)} of assets: past deals that could be written down.`]);
+  P.sort((a,b)=>b[0]-a[0]); N.sort((a,b)=>b[0]-a[0]);
+  return {P:P.slice(0,3).map(x=>x[1]),N:N.slice(0,3).map(x=>x[1])};
+}
+function renderVerdict(r,dd){
+  const box=$('#verdict'); if(!box)return; dd=dd||{};
+  const {P,N}=verdictPoints(r,dd);
+  const q=(dd.pl||{}).q, kf=dd.kf||{}, ttm=(dd.pl||{}).ttm;
+  let rev='';
+  if(q&&q.c){ const c=q.c,p=q.p||{}, m=(a,b)=>isN(a)&&isN(b)&&b?a/b:null, g=(a,b)=>isN(a)&&isN(b)&&b>0?a/b-1:null;
+    const rg=g(c.rev,p.rev), gm=m(c.gp,c.rev), gm0=m(p.gp,p.rev), om=m(c.opi,c.rev), om0=m(p.opi,p.rev), ng=g(c.ni,p.ni);
+    const qs=dd.q||[], prev=qs.length>1?qs[qs.length-2]:null;
+    const pts=v=>isN(v)?`<span class="${v>=0?'pos':'neg'}">${v>=0?'+':'−'}${Math.abs(v*100).toFixed(1)} pts</span>`:'';
+    const row=(a,v,ch)=>`<div class="rvr"><span>${a}</span><b>${v}</b><em>${ch||''}</em></div>`;
+    let tone='Mixed quarter', tc='';
+    if(isN(rg)&&isN(om)&&isN(om0)){ if(rg>0.08&&om>=om0-0.005){tone='Strong quarter';tc='pos';} else if(rg<0&&om<om0){tone='Weak quarter';tc='neg';} }
+    const acc=prev&&isN(prev.yoy)&&isN(rg)?(rg>prev.yoy+0.02?`accelerating from ${(prev.yoy*100).toFixed(0)}%`:rg<prev.yoy-0.02?`slowing from ${(prev.yoy*100).toFixed(0)}%`:`steady vs ${(prev.yoy*100).toFixed(0)}%`)+' the quarter before':'';
+    const newer=kf.results&&kf.quarterly&&kf.results.d>kf.quarterly.d?`<p class="xp">Newer results were announced on ${fmtDate(kf.results.d)}, after this quarter's 10-Q. <a href="${esc(kf.results.x)}" target="_blank" rel="noopener">Read the results release ↗</a></p>`:'';
+    rev=`<div class="rv"><h4>Latest results: quarter ended ${fmtDate(q.e)} <span class="pill ${tc}">${tone}</span></h4><p class="cap">Compared with the same quarter a year earlier${kf.quarterly?`, from the ${esc(kf.quarterly.f)} filed ${fmtDate(kf.quarterly.d)} (<a href="${esc(kf.quarterly.u)}" target="_blank" rel="noopener">read it ↗</a>)`:''}.</p>
+      <div class="rvg">${row('Revenue',money(c.rev),isN(rg)?`${sgn(rg,0)} y/y${acc?' · '+acc:''}`:'')}${isN(gm)?row('Gross margin',pct(gm,1),pts(isN(gm0)?gm-gm0:null)):''}${isN(om)?row('Operating margin',pct(om,1),pts(isN(om0)?om-om0:null)):''}${row('Net income',money(c.ni),isN(ng)?sgn(ng,0)+' y/y':'')}${isN(r.fcf)&&!r.bank?row('Free cash flow, 12 months',money(r.fcf),isN(r.fcfm)?pct(r.fcfm,0)+' of revenue':''):''}${isN(r.netdebt)&&!r.bank?row(r.netdebt<0?'Net cash':'Net debt',money(Math.abs(r.netdebt)),''):''}</div>${newer}</div>`;
+  }
+  if(!P.length&&!N.length&&!rev){ box.hidden=true; return; }
+  box.hidden=false;
+  box.innerHTML=`<header><div><span class="kick">Quick verdict</span><h3>What's good, what to watch</h3><p class="why">The three strongest positives and negatives in the reported numbers, ranked by how much they matter. Generated from filings, not an opinion or advice.</p></div></header>
+    <div class="vd"><div class="vdc"><h4>Positives</h4><ol>${P.length?P.map(x=>`<li>${esc(x)}</li>`).join(''):'<li class="dim">No standout positives in the reported numbers.</li>'}</ol></div>
+    <div class="vdc vneg"><h4>Negatives</h4><ol>${N.length?N.map(x=>`<li>${esc(x)}</li>`).join(''):'<li class="dim">No red flags in the reported numbers.</li>'}${N.length&&N.length<3?'<li class="dim">Nothing else stands out as a red flag.</li>':''}</ol></div></div>${rev}`;
+}
+
 function toTop(){ try{ if('scrollRestoration' in history)history.scrollRestoration='manual'; }catch(e){} window.scrollTo(0,0); const se=document.scrollingElement||document.documentElement; se.scrollTop=0; document.body.scrollTop=0; }
 function viewStock(t){
   scoreAll();
@@ -1423,8 +1530,9 @@ function viewStock(t){
       <div class="sp-price"><span>Price <b>$${isN(r.p)?r.p.toFixed(2):'—'}</b></span><span>Market cap <b>${money(r.mc)}</b></span><span>52-wk high <b>$${isN(r.hi)?r.hi.toFixed(2):'—'}</b> ${isN(r.off)?'('+(r.off*100).toFixed(0)+'%)':''}</span><span>6m <b>${sgn(r.r6,0)}</b></span><span>12m <b>${sgn(r.r12,0)}</b></span></div>
     </div>
     <div class="scorebox"><div class="big num">${r.score.toFixed(0)}</div><div class="rk"><span>Rank <b>#${r.rank??'—'}</b> of ${rows.filter(x=>x.rank).length}</span><span><b>#${r.srank??'—'}</b> of ${r.sn??'—'} in ${esc(r.s||'sector')}</span><span>${esc(S.preset||'Custom')} weights${S.sectorRel?', within sector':''}</span></div></div></div>
-    <nav class="stocknav" aria-label="Sections"><a href="#" data-go="about">Business</a><a href="#" data-go="traj">Trajectory</a><a href="#" data-go="streams">Revenue streams</a><a href="#" data-go="flowbox">Money flow</a><a href="#" data-go="incst">Income statement</a><a href="#" data-go="cashst">Cash flow</a><a href="#" data-go="balst">Balance sheet</a><a href="#" data-go="value">Valuation</a><a href="#" data-go="scores">Scores</a><a href="#" data-go="charts">Charts</a><a href="#" data-go="filingsBox">Filings</a><label class="exptog" style="margin-left:auto;padding-left:10px"><input type="checkbox" id="expTog"> Explain each number</label></nav>
+    <nav class="stocknav" aria-label="Sections"><a href="#" data-go="about">Business</a><a href="#" data-go="verdict">Verdict</a><a href="#" data-go="traj">Trajectory</a><a href="#" data-go="streams">Revenue streams</a><a href="#" data-go="flowbox">Money flow</a><a href="#" data-go="incst">Income statement</a><a href="#" data-go="cashst">Cash flow</a><a href="#" data-go="balst">Balance sheet</a><a href="#" data-go="value">Valuation</a><a href="#" data-go="scores">Scores</a><a href="#" data-go="charts">Charts</a><a href="#" data-go="filingsBox">Official filings</a><label class="exptog" style="margin-left:auto;padding-left:10px"><input type="checkbox" id="expTog"> Explain each number</label></nav>
     <section class="biz" id="about"><span class="kick">The business</span><p class="dim">Loading…</p></section>
+    <section class="sec2" id="verdict" hidden></section>
     <section class="sec2" id="traj" hidden></section>
     <section class="sec2" id="streams" hidden></section>
     <section class="flowbox" id="flowbox" hidden></section>
@@ -1438,7 +1546,7 @@ function viewStock(t){
       <div class="panel"><h3>What stands out</h3><ul class="flags">${fl.g.map(x=>`<li class="g"><span class="ic">+</span><span>${esc(x)}</span></li>`).join('')}${fl.b.map(x=>`<li class="r"><span class="ic">−</span><span>${esc(x)}</span></li>`).join('')}${!fl.g.length&&!fl.b.length?'<li><span></span><span class="dim">Nothing unusual in the reported numbers.</span></li>':''}</ul></div>
     </div>
     <div class="sp-grid" id="charts"><p class="loading">Loading history…</p></div>
-    <section class="panel" id="filingsBox" style="margin-top:22px" hidden></section>
+    <section class="sec2" id="filingsBox" hidden></section>
     <div class="panel" style="margin-top:22px"><h3>Key numbers</h3><div class="kv">${kv.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
       <div class="links"><button class="star" id="wlBtn" type="button" aria-pressed="${WL.includes(r.t)}">${WL.includes(r.t)?'★ On watchlist':'☆ Add to watchlist'}</button><button class="btn" id="cmpBtn" type="button" aria-pressed="${S.cmp.includes(r.t)}">${S.cmp.includes(r.t)?'In compare ✓':'Add to compare'}</button><a href="${sec}" target="_blank" rel="noopener">SEC filings</a><a href="https://finance.yahoo.com/quote/${encodeURIComponent(r.t)}" target="_blank" rel="noopener">Yahoo Finance</a><a href="https://stockanalysis.com/stocks/${encodeURIComponent(r.t.toLowerCase())}/" target="_blank" rel="noopener">StockAnalysis</a></div></div>
   </div>`;
@@ -1448,7 +1556,7 @@ function viewStock(t){
   $('#expTog').addEventListener('change',e=>{ S.noexp=!e.target.checked; document.body.classList.toggle('noexp',S.noexp); save(); });
   $('#wlBtn').addEventListener('click',e=>{ const on=!WL.includes(r.t); if(on)WL.push(r.t); else WL=WL.filter(x=>x!==r.t); saveMine(); e.target.setAttribute('aria-pressed',on); e.target.textContent=on?'★ On watchlist':'☆ Add to watchlist'; });
   $('#cmpBtn').addEventListener('click',e=>{ const on=!S.cmp.includes(r.t); toggleCmp(r.t,on); e.target.setAttribute('aria-pressed',on); e.target.textContent=on?'In compare ✓':'Add to compare'; });
-  loadDetail().then(D=>{ const dd=D[r.t]||{}; renderAbout(r,dd.pf,dd); renderTraj(r,dd); renderStreams(r,dd.sg); renderFlow(r,dd.pl); renderIncome(r,dd.is); renderCash(r,dd.is); renderBalance(r,dd.bs,dd.is); renderValue(r); renderFilings(r,dd.fl); renderStockCharts(r,D[r.t]||{}); if(Date.now()-born<1500&&window.scrollY<40)toTop(); }).catch(()=>{ $('#charts').innerHTML='<p class="empty">History could not be loaded. Reload the page to try again.</p>'; });
+  loadDetail().then(D=>{ const dd=D[r.t]||{}; renderAbout(r,dd.pf,dd); renderTraj(r,dd); renderStreams(r,dd.sg); renderFlow(r,dd.pl); renderIncome(r,dd.is); renderCash(r,dd.is); renderBalance(r,dd.bs,dd.is); renderValue(r); renderOfficial(r,dd,dd.fl); renderVerdict(r,dd); renderStockCharts(r,D[r.t]||{}); if(Date.now()-born<1500&&window.scrollY<40)toTop(); }).catch(()=>{ $('#charts').innerHTML='<p class="empty">History could not be loaded. Reload the page to try again.</p>'; });
 }
 function renderStockCharts(r,d){
   const y=d.y||[], q=d.q||[];
