@@ -413,6 +413,68 @@ def build_pl(F,unit,E):
             out['q']={'e':qe,'c':cq,'p':pq}
     return out
 
+
+# ---------- 5-year statements ----------
+EPS=[G+'EarningsPerShareDiluted',I+'DilutedEarningsLossPerShare',G+'EarningsPerShareBasic']
+BUY=[G+'PaymentsForRepurchaseOfCommonStock',I+'PaymentsToAcquireOrRedeemEntitysShares']
+DIV=[G+'PaymentsOfDividends',G+'PaymentsOfDividendsCommonStock',I+'DividendsPaidClassifiedAsFinancingActivities']
+ACQ=[G+'PaymentsToAcquireBusinessesNetOfCashAcquired']
+DISS=[G+'ProceedsFromIssuanceOfLongTermDebt']; DREP=[G+'RepaymentsOfLongTermDebt']
+INTX=[G+'InterestExpense',G+'InterestExpenseNonoperating',I+'FinanceCosts']
+def statements(F,unit,fin):
+    rev=annual_map(merged(F,REV,unit,order_by_latest=True))
+    ends=sorted(rev)[-5:]
+    if not ends: return None
+    def A(keys,u=unit):
+        a=merged(F,keys,u); return annual_map(a) if a else {}
+    M={k:A(v) for k,v in dict(cor=COR,gp=GP,rd=RD,sga=SGA,opi=OPI,intx=INTX,pre=PRETAX,tax=TAX,ni=NI,ocf=OCF,cpx=CPX,sbc=SBC,da=DA,buy=BUY,div=DIV,acq=ACQ,diss=DISS,drep=DREP).items()}
+    epsm={}
+    for k in EPS:
+        if k in F:
+            for u,arr in F[k].items():
+                if '/shares' in u or u.endswith('shares'):
+                    for e,v in annual_map(dedupe(arr)).items(): epsm.setdefault(e,v)
+    shm={}
+    for k in SHR:
+        if k in F:
+            for e,v in annual_map(dedupe(next(iter(F[k].values())))).items(): shm.setdefault(e,v)
+    out=[]
+    for e in ends:
+        y={'e':e,'rev':rev[e]}
+        for k,m in M.items():
+            v=nearest(m,e,8)
+            if v is not None: y[k]=v
+        if 'gp' not in y and 'cor' in y and 0<y['cor']<y['rev']: y['gp']=y['rev']-y['cor']
+        if 'cor' not in y and 'gp' in y: y['cor']=y['rev']-y['gp']
+        if fin: y.pop('gp',None); y.pop('cor',None)
+        if 'opi' in y: y['opex']=(y.get('gp',y['rev']))-y['opi']
+        v=nearest(epsm,e,8); 
+        if v is not None: y['eps']=v
+        v=nearest(shm,e,15)
+        if v: y['sh']=v
+        if 'ocf' in y: y['fcf']=y['ocf']-(y.get('cpx') or 0)
+        out.append(y)
+    # split adjustment: rescale per-share history to the latest share count basis
+    last=next((y['sh'] for y in reversed(out) if y.get('sh')),None)
+    if last:
+        for y in out:
+            if not y.get('sh'): continue
+            r=last/y['sh']
+            if r>1.6 or r<0.6:
+                f=min([2,3,4,5,8,10,15,20,25,40,50,100,0.5,1/3,0.25,0.2,0.1],key=lambda k:abs(r/k-1))
+                if abs(r/f-1)<0.25:
+                    y['sh']*=f
+                    if 'eps' in y: y['eps']/=f
+                    y['adj']=1
+    return out
+def balance(F,unit,fin):
+    bd=latest_inst_date(F,EQ,unit)
+    if not bd: return None
+    g=lambda keys: inst(F,keys,bd,unit)
+    b={'e':bd,'cash':cash_at(F,bd,unit),'debt':debt_at(F,bd,unit),'eq':g(EQ),'assets':g([G+'Assets',I+'Assets']),'liab':g([G+'Liabilities',I+'Liabilities']),
+       'ca':g([G+'AssetsCurrent',I+'CurrentAssets']),'cl':g([G+'LiabilitiesCurrent',I+'CurrentLiabilities']),'inv':g([G+'InventoryNet']),'ar':g([G+'AccountsReceivableNetCurrent']),'gw':g([G+'Goodwill'])}
+    return {k:v for k,v in b.items() if v is not None}
+
 BANKISH={'Regional Banks','Diversified Banks','Property & Casualty Insurance','Life & Health Insurance','Multi-line Insurance','Reinsurance','Consumer Finance','Mortgage REITs','Commercial & Residential Mortgage Finance','Investment Banking & Brokerage','Multi-Sector Holdings','Diversified Financial Services','Asset Management & Custody Banks'}
 def bank_like(x):
     if x.get('sub'): return x['sub'] in BANKISH
@@ -423,6 +485,7 @@ watch=set() if os.environ.get("PUBLIC")=="1" else {"AVGO","ETN","GEV","MA"}
 rows=[]; issues={}; details={}
 PROF=json.load(open('profiles.json')) if os.path.exists('profiles.json') else {}
 FIL=json.load(open('filings.json')) if os.path.exists('filings.json') else {}
+SEG=json.load(open('segments.json')) if os.path.exists('segments.json') else {}
 for x in u:
     t=x['t']; row=dict(t=t,n=x['name'],s=x['sector'] or '',sub=x.get('sub',''),ix=x['idx'],cik=x['cik'])
     if t in held: row['own']='held'
@@ -527,6 +590,13 @@ for x in u:
     except Exception as ex:
         det={}; issues[t]='history: '+str(ex)[:60]
     if fin: row.pop('fya',None)
+    if not row.get('revbad'):
+        try:
+            st=statements(F,unit,fin)
+            if st: det['is']=st
+            bs=balance(F,unit,fin)
+            if bs: det['bs']=bs
+        except Exception as ex: issues[t]='st: '+str(ex)[:60]
     if not fin and not row.get('revbad'):
         try:
             pl=build_pl(F,unit,E)
@@ -562,6 +632,8 @@ def cl(o):
 have={r['t'] for r in rows}
 for t,p in PROF.items():
     if t in have: details.setdefault(t,{})['pf']=p
+for t,s in SEG.items():
+    if t in have: details.setdefault(t,{})['sg']=s
 
 json.dump(cl(details),open('detail.json','w'),separators=(',',':'))
 print(meta, 'issues',len(issues),list(issues.items())[:15])
