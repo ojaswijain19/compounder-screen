@@ -103,7 +103,7 @@ DA=[G+"DepreciationDepletionAndAmortization",G+"DepreciationAndAmortization",G+"
 SBC=[G+"ShareBasedCompensation"]
 EQ=[G+"StockholdersEquity",G+"StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",I+"EquityAttributableToOwnersOfParent",I+"Equity"]
 CASH=[G+"CashAndCashEquivalentsAtCarryingValue",G+"CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",I+"CashAndCashEquivalents"]
-STI=[G+"ShortTermInvestments",G+"MarketableSecuritiesCurrent",G+"AvailableForSaleSecuritiesDebtSecuritiesCurrent",I+"CurrentInvestments",I+"ShorttermDeposits"]
+STI=[G+"ShortTermInvestments",G+"MarketableSecuritiesCurrent",G+"AvailableForSaleSecuritiesDebtSecuritiesCurrent",G+"DebtSecuritiesCurrent",G+"OtherShortTermInvestments",I+"CurrentInvestments",I+"ShorttermDeposits"]
 def merged(F,keys,unit,order_by_latest=False):
     parts=[]
     for k in keys:
@@ -467,13 +467,125 @@ def statements(F,unit,fin):
                     if 'eps' in y: y['eps']/=f
                     y['adj']=1
     return out
+BSI=[ # id, group, label keys (first found wins)
+ ('cash','ca',[G+'CashAndCashEquivalentsAtCarryingValue',I+'CashAndCashEquivalents',G+'CashAndDueFromBanks']),
+ ('sti','ca',[G+'ShortTermInvestments',G+'MarketableSecuritiesCurrent',G+'AvailableForSaleSecuritiesDebtSecuritiesCurrent',G+'DebtSecuritiesCurrent',G+'OtherShortTermInvestments',I+'CurrentInvestments']),
+ ('ar','ca',[G+'AccountsReceivableNetCurrent',G+'ReceivablesNetCurrent',G+'AccountsReceivableNet',I+'TradeAndOtherCurrentReceivables']),
+ ('inv','ca',[G+'InventoryNet',I+'Inventories']),
+ ('prep','ca',[G+'PrepaidExpenseAndOtherAssetsCurrent',G+'OtherAssetsCurrent',G+'PrepaidExpenseCurrent']),
+ ('ppe','nca',[G+'PropertyPlantAndEquipmentNet',G+'PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization',I+'PropertyPlantAndEquipment']),
+ ('rou','nca',[G+'OperatingLeaseRightOfUseAsset',I+'RightofuseAssets']),
+ ('gw','nca',[G+'Goodwill',I+'Goodwill']),
+ ('intg','nca',[G+'IntangibleAssetsNetExcludingGoodwill',G+'FiniteLivedIntangibleAssetsNet',I+'IntangibleAssetsOtherThanGoodwill']),
+ ('lti','nca',[G+'LongTermInvestments',G+'MarketableSecuritiesNoncurrent',G+'AvailableForSaleSecuritiesDebtSecuritiesNoncurrent']),
+ ('eqm','nca',[G+'EquityMethodInvestments']),
+ ('eqp','nca',[G+'EquitySecuritiesFVNINoncurrent']),
+ ('eqn','nca',[G+'EquitySecuritiesWithoutReadilyDeterminableFairValueAmount']),
+ ('dta','nca',[G+'DeferredIncomeTaxAssetsNet',G+'DeferredTaxAssetsNetNoncurrent']),
+ ('onca','nca',[G+'OtherAssetsNoncurrent']),
+ ('ap','cl',[G+'AccountsPayableCurrent',I+'TradeAndOtherCurrentPayables']),
+ ('accr','cl',[G+'AccruedLiabilitiesCurrent',G+'EmployeeRelatedLiabilitiesCurrent']),
+ ('defr','cl',[G+'ContractWithCustomerLiabilityCurrent',G+'DeferredRevenueCurrent']),
+ ('std','cl',None),
+ ('lcur','cl',[G+'OperatingLeaseLiabilityCurrent']),
+ ('taxc','cl',[G+'AccruedIncomeTaxesCurrent',G+'TaxesPayableCurrent']),
+ ('ocl','cl',[G+'OtherLiabilitiesCurrent']),
+ ('ltd','ncl',None),
+ ('lnc','ncl',[G+'OperatingLeaseLiabilityNoncurrent']),
+ ('defrn','ncl',[G+'ContractWithCustomerLiabilityNoncurrent',G+'DeferredRevenueNoncurrent']),
+ ('dtl','ncl',[G+'DeferredIncomeTaxLiabilitiesNet',G+'DeferredTaxLiabilitiesNoncurrent']),
+ ('taxn','ncl',[G+'AccruedIncomeTaxesNoncurrent']),
+ ('oncl','ncl',[G+'OtherLiabilitiesNoncurrent']),
+ ('paid','eq',None),
+ ('re','eq',[G+'RetainedEarningsAccumulatedDeficit',I+'RetainedEarnings']),
+ ('aoci','eq',[G+'AccumulatedOtherComprehensiveIncomeLossNetOfTax',I+'OtherReserves']),
+ ('tsy','eq',None),
+ ('nci','eq',[G+'MinorityInterest',I+'NoncontrollingInterests']),
+]
+BANKI=[('loans','nca',[G+'LoansAndLeasesReceivableNetReportedAmount',G+'FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss',G+'LoansAndLeasesReceivableNetOfDeferredIncome']),('afs','nca',[G+'AvailableForSaleSecuritiesDebtSecurities',G+'DebtSecuritiesAvailableForSaleExcludingAccruedInterest']),('htm','nca',[G+'HeldToMaturitySecurities',G+'DebtSecuritiesHeldToMaturityExcludingAccruedInterestAfterAllowanceForCreditLoss']),('trd','nca',[G+'TradingSecurities']),('resale','nca',[G+'FederalFundsSoldAndSecuritiesPurchasedUnderAgreementsToResell']),('dep','cl',[G+'Deposits'])]
+def bs_at(F,d,unit,fin):
+    g=lambda keys: inst(F,keys,d,unit)
+    v={}
+    for i,grp,keys in BSI+(BANKI if fin else []):
+        if keys: v[i]=g(keys)
+    dc=g([G+'DebtCurrent'])
+    if dc is None:
+        a=g([G+'LongTermDebtCurrent',G+'LongTermDebtAndCapitalLeaseObligationsCurrent']); b=g([G+'ShortTermBorrowings']) or g([G+'CommercialPaper'])
+        dc=(a or 0)+(b or 0) if (a is not None or b is not None) else g([I+'CurrentBorrowings'])
+    v['std']=dc
+    lt=g([G+'LongTermDebtNoncurrent',G+'LongTermDebtAndCapitalLeaseObligations',I+'NoncurrentBorrowings'])
+    if lt is None:
+        L=g([G+'LongTermDebt']); c=g([G+'LongTermDebtCurrent'])
+        if L is not None: lt=L-(c or 0)
+    v['ltd']=lt
+    pd=g([G+'CommonStocksIncludingAdditionalPaidInCapital'])
+    if pd is None:
+        a=g([G+'AdditionalPaidInCapital',G+'AdditionalPaidInCapitalCommonStock']); c=g([G+'CommonStockValue'])
+        if a is not None or c is not None: pd=(a or 0)+(c or 0)
+        else:
+            a=g([I+'IssuedCapital']); b=g([I+'SharePremium'])
+            if a is not None or b is not None: pd=(a or 0)+(b or 0)
+    v['paid']=pd
+    ts=g([G+'TreasuryStockValue',G+'TreasuryStockCommonValue'])
+    v['tsy']=-abs(ts) if ts else None
+    T={}
+    T['assets']=g([G+'Assets',I+'Assets']); T['ca']=g([G+'AssetsCurrent',I+'CurrentAssets']); T['cl']=g([G+'LiabilitiesCurrent',I+'CurrentLiabilities'])
+    se=g(EQ[:1]+EQ[2:3]); sei=g([G+'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest',I+'Equity'])
+    T['eq']=sei if sei is not None else ((se or 0)+(v.get('nci') or 0) if se is not None else None)
+    li=g([G+'Liabilities',I+'Liabilities'])
+    if li is None:
+        le=g([G+'LiabilitiesAndStockholdersEquity'])
+        if le is not None and T['eq'] is not None: li=le-T['eq']
+    T['liab']=li
+    if T['assets'] is not None and T['ca'] is not None: T['nca']=T['assets']-T['ca']
+    if T['liab'] is not None and T['cl'] is not None: T['ncl']=T['liab']-T['cl']
+    return v,T
 def balance(F,unit,fin):
     bd=latest_inst_date(F,EQ,unit)
     if not bd: return None
     g=lambda keys: inst(F,keys,bd,unit)
     b={'e':bd,'cash':cash_at(F,bd,unit),'debt':debt_at(F,bd,unit),'eq':g(EQ),'assets':g([G+'Assets',I+'Assets']),'liab':g([G+'Liabilities',I+'Liabilities']),
-       'ca':g([G+'AssetsCurrent',I+'CurrentAssets']),'cl':g([G+'LiabilitiesCurrent',I+'CurrentLiabilities']),'inv':g([G+'InventoryNet']),'ar':g([G+'AccountsReceivableNetCurrent']),'gw':g([G+'Goodwill'])}
-    return {k:v for k,v in b.items() if v is not None}
+       'ca':g([G+'AssetsCurrent',I+'CurrentAssets']),'cl':g([G+'LiabilitiesCurrent',I+'CurrentLiabilities']),'inv':g([G+'InventoryNet',I+'Inventories']),'ar':g([G+'AccountsReceivableNetCurrent']),'gw':g([G+'Goodwill',I+'Goodwill'])}
+    b={k:v for k,v in b.items() if v is not None}
+    try:
+        v,T=bs_at(F,bd,unit,fin)
+        dates=sorted({e['end'] for k in EQ if k in F and unit in F[k] for e in F[k][unit] if not e.get('start')})
+        pdts=[d for d in dates if 340<=(D(bd)-D(d)).days<=390]
+        pv,pT=bs_at(F,pdts[-1],unit,fin) if pdts else ({},{})
+        if pdts: b['pe']=pdts[-1]
+        A=T.get('assets') or 0
+        items=[]
+        groups=['ca','nca','cl','ncl','eq']
+        for i,grp,_ in BSI+(BANKI if fin else []):
+            if v.get(i) is not None and abs(v[i])>0: items.append([i,grp,v[i],pv.get(i)])
+        # remainder lines so each group adds to its total
+        for grp,tot in (('ca','ca'),('nca','nca'),('cl','cl'),('ncl','ncl'),('eq','eq')):
+            if T.get(tot) is None: continue
+            s=sum(x[2] for x in items if x[1]==grp); r=T[tot]-s
+            ps=sum((x[3] or 0) for x in items if x[1]==grp); pr=(pT.get(tot)-ps) if pT.get(tot) is not None else None
+            if A and r>0.005*A: items.append(['o_'+grp,grp,r,pr])
+        b['items']=items
+        b['tot']={k:[T.get(k),pT.get(k)] for k in ('assets','ca','nca','liab','cl','ncl','eq') if T.get(k) is not None}
+    except Exception as ex:
+        b['bserr']=str(ex)[:80]
+    # debt maturity ladder (latest annual disclosure)
+    L=[('Next 12 months','InNextTwelveMonths'),('Year 2','InYearTwo'),('Year 3','InYearThree'),('Year 4','InYearFour'),('Year 5','InYearFive'),('After year 5','AfterYearFive')]
+    ks=[G+'LongTermDebtMaturitiesRepaymentsOfPrincipal'+s for _,s in L]
+    ld=latest_inst_date(F,ks,unit)
+    if ld and (D(bd)-D(ld)).days<500:
+        lad=[[n,inst(F,[k],ld,unit)] for (n,_),k in zip(L,ks)]
+        if sum(1 for x in lad if x[1])>=3: b['lad']={'e':ld,'v':[[n,x or 0] for n,x in lad]}
+    ik=[G+'InventoryRawMaterials',G+'InventoryWorkInProcess',G+'InventoryFinishedGoods']
+    idt=latest_inst_date(F,ik,unit)
+    if idt and (D(bd)-D(idt)).days<400:
+        im=[[n,inst(F,[k],idt,unit)] for n,k in zip(['Raw materials','Work in process','Finished goods'],ik)]
+        if sum(1 for x in im if x[1])>=2: b['invmix']={'e':idt,'v':[[n,x or 0] for n,x in im]}
+    GK=[G+'PropertyPlantAndEquipmentGross',G+'PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetBeforeAccumulatedDepreciationAndAmortization']
+    pg=latest_inst_date(F,GK,unit)
+    if pg and (D(bd)-D(pg)).days<400:
+        gr=inst(F,GK,pg,unit); ac=inst(F,[G+'AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipment',G+'PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAccumulatedDepreciationAndAmortization'],pg,unit)
+        if gr and ac: b['ppe']={'e':pg,'g':gr,'a':ac}
+    return b
 
 BANKISH={'Regional Banks','Diversified Banks','Property & Casualty Insurance','Life & Health Insurance','Multi-line Insurance','Reinsurance','Consumer Finance','Mortgage REITs','Commercial & Residential Mortgage Finance','Investment Banking & Brokerage','Multi-Sector Holdings','Diversified Financial Services','Asset Management & Custody Banks'}
 def bank_like(x):

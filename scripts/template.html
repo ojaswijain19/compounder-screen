@@ -242,7 +242,8 @@ td.wl{width:26px;text-align:center;color:var(--accent)}
 .stbl td.sp svg{width:70px;height:22px;display:block;margin-left:auto}
 body.noexp .stbl td.l small, body.noexp .xp{display:none}
 .xp{font-size:12px;color:var(--ink-muted);margin-top:3px;line-height:1.35}
-.bsg{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.bsg{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:760px){.bsg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .bsg div{background:var(--paper);padding:12px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .bsg span{font-size:11.5px;color:var(--ink-muted);font-weight:600}
 .bsg b{font-family:var(--f-mono);font-weight:500;font-size:17px}
@@ -250,6 +251,105 @@ body.noexp .stbl td.l small, body.noexp .xp{display:none}
 .stocknav{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--paper);display:flex;gap:4px;overflow-x:auto;padding:8px 0;margin-top:14px;border-bottom:1px solid var(--rule)}
 .stocknav a{font-size:13px;font-weight:600;color:var(--ink-muted);text-decoration:none;padding:6px 10px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
 .stocknav a:hover{border-color:var(--rule);color:var(--ink)}
+.biz{margin-top:20px;padding-bottom:24px;border-bottom:1px solid var(--rule)}
+.biz .kick,.sec2 .kick{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:2px}
+.bhead{font-family:var(--f-display);font-weight:600;font-size:clamp(22px,4vw,30px);line-height:1.15;margin:2px 0 10px;text-wrap:balance}
+.bline{font-size:15px;color:var(--ink-muted);margin:-4px 0 12px;max-width:70ch}
+.bchips{display:grid;gap:10px;margin-bottom:16px}
+.crow{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:start}
+.clab{font-size:12px;font-weight:700;color:var(--ink-muted);padding-top:6px}
+.chips3{display:flex;flex-wrap:wrap;gap:6px}
+.chips3 span{border:1px solid var(--rule);background:var(--paper-raised);border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:500}
+.facts3{display:flex;flex-wrap:wrap;gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.facts3 div{flex:1 1 150px;background:var(--paper-raised);padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.facts3 span{font-size:11.5px;color:var(--ink-muted);font-weight:600}
+.facts3 b{font-size:15px;font-weight:600}
+.facts3 small{display:block;font-size:12px;font-weight:500;color:var(--ink-muted)}
+.mixes{display:grid;gap:18px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:820px){.mixes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.mixb h4{margin:0 0 8px;font-size:13px;font-weight:700}
+.mbar{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:2px;background:var(--paper)}
+.mbar i{min-width:3px}
+.mleg{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:13px}
+.mleg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}
+.mleg li i{width:10px;height:10px;border-radius:2px}
+.mleg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mleg b{font-family:var(--f-mono);font-weight:500}
+.fulld{margin-top:14px;font-size:14px}
+.fulld summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:13.5px}
+.fulld p{max-width:72ch;margin:8px 0 4px}
+.fulld small{color:var(--ink-faint)}
+.tgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.tcard{border:1px solid var(--rule);background:var(--paper-raised);padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tl{font-size:12px;font-weight:700;color:var(--ink-muted)}
+.tb{font-family:var(--f-display);font-size:30px;font-weight:600;line-height:1}
+.tb small{font-family:var(--f-body);font-size:13px;font-weight:500;color:var(--ink-muted);margin-left:2px}
+.pill{align-self:flex-start;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--paper-sunken);color:var(--ink-muted)}
+.pill.pos{background:var(--positive-soft);color:var(--positive)} .pill.neg{background:var(--negative-soft);color:var(--negative)}
+.tch svg{width:100%;height:auto;display:block;margin-top:4px}
+.tax{display:flex;justify-content:space-between;font:11px var(--f-mono);color:var(--ink-faint)}
+.tsub{font-size:12.5px;color:var(--ink-muted);line-height:1.35}
+.gb{transform:scaleY(0);transform-origin:bottom;transform-box:fill-box;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.in .gb{transform:scaleY(1)}
+.gl{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s ease-out}
+.in .gl{stroke-dashoffset:0}
+.gd{opacity:0;transition:opacity .3s 1.3s} .in .gd{opacity:1}
+.gauge{position:relative;height:58px;margin-top:6px}
+.gauge .gt{position:absolute;left:0;right:0;top:16px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--positive-soft),var(--paper-sunken),var(--negative-soft))}
+.gauge .gm{position:absolute;top:8px;width:4px;height:26px;border-radius:2px;background:var(--ink);left:0;transition:left 1.2s cubic-bezier(.2,.7,.2,1)}
+.in .gauge .gm{left:calc(var(--p) - 2px)}
+.gauge .gl0,.gauge .gl1{position:absolute;top:38px;font:11px var(--f-mono);color:var(--ink-faint)} .gauge .gl1{right:0}
+.bvis{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);margin-top:6px}
+@media (min-width:860px){.bvis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.bside h4{margin:0 0 10px;font-size:13.5px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.bside h4 b{font-family:var(--f-mono);font-weight:600}
+.bbody{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:end}
+.bwrap{height:240px;display:flex;align-items:flex-end}
+.bcol{width:100%;display:flex;flex-direction:column;gap:2px;border-radius:4px;overflow:hidden;transform:scaleY(0);transform-origin:bottom;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.in .bcol{transform:scaleY(1)}
+.bcol i{display:block;min-height:2px}
+.bleg{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.bleg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 38px;gap:8px;align-items:center}
+.bleg li i{width:10px;height:10px;border-radius:2px}
+.bleg b{font-family:var(--f-mono);font-weight:500}
+.bleg em{font-style:normal;font-family:var(--f-mono);color:var(--ink-muted);text-align:right;font-size:12px}
+.bxg{display:grid;gap:14px;margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.bx{border:1px solid var(--rule);background:var(--paper-raised);padding:14px;min-width:0}
+.bx h4{margin:0;font-size:14px;font-weight:700}
+.bx .hbar{grid-template-columns:100px minmax(0,1fr) 64px}
+.meter{height:12px;background:var(--paper-sunken);border-radius:6px;overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--s2);border-radius:6px}
+.sub4{margin:22px 0 8px;font-size:14px;font-weight:700}
+.stbl tr.grp td{font-family:var(--f-body);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);padding-top:16px;border-bottom:1px solid var(--ink-faint)}
+.stbl tr.big td{font-weight:700}
+.vgrid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);margin-top:6px}
+@media (min-width:860px){.vgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.vin{display:grid;gap:12px;align-content:start}
+.vf label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-muted);margin-bottom:4px}
+.vf small{display:block;font-size:12px;color:var(--ink-faint);margin-top:3px}
+.vfi{display:flex;align-items:center;border:1px solid var(--rule);border-radius:4px;background:var(--paper);overflow:hidden}
+.vfi input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:16px var(--f-mono);padding:9px 10px}
+.vfi span{padding:0 10px;font-size:13px;color:var(--ink-muted)}
+.vf select{font-size:16px}
+.vbig{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.vbig>span:first-child{width:100%;font-size:12.5px;font-weight:700;color:var(--ink-muted)}
+.vbig b{font-family:var(--f-display);font-size:clamp(36px,6vw,52px);font-weight:600;line-height:1}
+.vbig .pill{align-self:center;font-size:13px}
+.vrange{margin:30px 0 46px;padding:0 24px}
+.vtr{position:relative;height:10px;border-radius:5px;background:var(--paper-sunken)}
+.vband{position:absolute;top:0;bottom:0;background:var(--accent-soft);border-radius:5px}
+.vtick{position:absolute;top:-4px;width:2px;height:18px;background:var(--accent);margin-left:-1px}
+.vlab{position:absolute;top:18px;transform:translateX(-50%);font:11.5px/1.25 var(--f-mono);font-style:normal;color:var(--ink-muted);text-align:center;white-space:nowrap}
+.vprice{position:absolute;top:-8px;width:4px;height:26px;background:var(--ink);border-radius:2px;margin-left:-2px}
+.vplab{position:absolute;bottom:20px;transform:translateX(-50%);font:600 12px var(--f-mono);font-style:normal;white-space:nowrap}
+.vfacts{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.vfacts div{background:var(--paper-raised);padding:12px;display:flex;flex-direction:column;gap:3px}
+.vfacts span{font-size:11.5px;font-weight:700;color:var(--ink-muted)}
+.vfacts b{font-family:var(--f-mono);font-size:20px;font-weight:600}
+.vfacts small{font-size:12px;color:var(--ink-muted);line-height:1.35}
+.sens td.up{background:var(--positive-soft)} .sens td.dn{background:var(--negative-soft)}
+.sens td.cur{outline:2px solid var(--ink);outline-offset:-2px;font-weight:700}
+@media (max-width:640px){.bbody{grid-template-columns:64px minmax(0,1fr)}.bwrap{height:200px}.crow{grid-template-columns:minmax(0,1fr)}.clab{padding-top:0}}
 .back{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:14px;text-decoration:none;margin-bottom:12px}
 .sp-head{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);padding-bottom:18px;border-bottom:2px solid var(--ink)}
 @media (min-width:820px){.sp-head{grid-template-columns:minmax(0,1fr) auto;align-items:end}}
@@ -721,16 +821,6 @@ function trajectory(r){
   if(r.peak)out.push('The business is cyclical, and today’s numbers may sit near a peak.');
   return out.length?out.join(' '):'Too little reported history to describe a trajectory.';
 }
-function renderAbout(r,pf){
-  const el=document.querySelector('#about .panel'); if(!el)return;
-  if(!pf||!pf.ab){ el.innerHTML='<h3>The business</h3><p class="dim">No profile available for this company yet.</p>'; return; }
-  const age=pf.fd?new Date().getUTCFullYear()-pf.fd:null;
-  const src='https://en.wikipedia.org/wiki/'+encodeURIComponent((pf.wt||'').replace(/ /g,'_'));
-  el.innerHTML=`<h3>The business</h3><p class="ab"></p><div class="facts">${pf.fd?`<span>Founded <b>${pf.fd}</b>${age>0?` · ${age} years`:''}</span>`:''}${pf.hq?`<span>Based in <b></b></span>`:''}${r.sub?`<span>${esc(r.sub)}</span>`:''}</div><div class="src">${pf.src==='sec'?'Source: SEC registrant record (industry classification and business address). No encyclopedia entry was found.':`Description: <a href="${src}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA)`}</div>`;
-  el.querySelector('p.ab').textContent=pf.ab;
-  if(pf.hq)el.querySelector('.facts span:nth-child('+(pf.fd?2:1)+') b').textContent=pf.hq;
-}
-
 /* ---------- income-statement flow ---------- */
 let flowMode='ttm';
 function renderFlow(r,pl){
@@ -1091,17 +1181,228 @@ function cashSankey(el,y){
   s+='</svg>';
   el.innerHTML=`<div class="chart flow" style="min-width:640px">${s}</div><p class="xp">Green is cash coming in. Blue is cash returned to shareholders. Red is cash spent on the business, acquisitions or paying down debt. "Kept or other uses" covers cash added to the balance sheet and smaller items such as investment purchases.</p>`;
 }
+
+/* ---------- business at a glance ---------- */
+const VERB=/\b(designs|develops|manufactures|makes|produces|provides|offers|operates|sells|owns|distributes|markets|builds|supplies|creates|engages in|specializes in|specialises in|focuses on|is engaged in)\b/i;
+const cap1=s=>{ s=String(s).trim(); return s.charAt(0).toUpperCase()+s.slice(1); };
+const clip=(s,n)=>{ s=String(s).trim(); if(s.length<=n)return s; const c=s.slice(0,n); return c.slice(0,Math.max(10,c.lastIndexOf(' ')))+'…'; };
+function splitList(s){
+  s=s.replace(/\s+/g,' ').trim(); let depth=0,cur='',out=[];
+  for(const ch of s){ if(ch==='(')depth++; if(ch===')')depth=Math.max(0,depth-1); if((ch===','||ch===';')&&!depth){out.push(cur);cur='';continue;} cur+=ch; }
+  out.push(cur);
+  if(out.length===1){ const p=s.split(/\s+and\s+/); if(p.length===2&&p.every(x=>x.split(' ').length<=6))out=p; }
+  return out.map(x=>x.trim().replace(/^(and|or|as well as)\s+/i,'').replace(/^(a|an|the)\s+/i,'').replace(/\.$/,'')).filter(x=>x.length>1).map(x=>cap1(clip(x,54)));
+}
+function parseAbout(ab){
+  const sents=ab.replace(/\s+/g,' ').split(/(?<=[a-z0-9\)]\.)\s+(?=[A-Z])/);
+  let kind=null;
+  const m=sents[0].match(/\bis an? (.+?)(?:,| that| which| headquartered| based| with| founded| whose| and is|\.|$)/i);
+  if(m&&m[1].split(' ').length<=9)kind=cap1(m[1].replace(/^(publicly traded|public|leading)\s+/i,''));
+  let verb=null, makes=[], uses=[], line=null;
+  for(const s of sents.slice(0,4)){ const v=s.match(VERB); if(!v)continue;
+    let rest=s.slice(v.index+v[0].length).replace(/\.$/,'').replace(/^\s*(a (wide |broad )?range of|a variety of|a portfolio of|various|products and services (such as|including)?)\s+/i,'');
+    const f=rest.search(/\s(for|to|used in|serving|across)\s/i);
+    const a=f>0?rest.slice(0,f):rest, b=f>0?rest.slice(f).replace(/^\s(for|to|used in|serving|across)\s/i,''):'';
+    makes=splitList(a).slice(0,6); uses=b?splitList(b).slice(0,6):[]; verb=cap1(v[0]); line=clip(s,170); break; }
+  if(!makes.length)line=clip(sents.length>1?sents[1]:sents[0],170);
+  return {kind,verb,makes,uses,line};
+}
+const MIXC=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--accent)'];
+function mixBar(list,tot,title){
+  let L=list.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  if(L.length>5){ const rest=L.slice(4).reduce((s,x)=>s+x[1],0); L=L.slice(0,4).concat([['Other',rest]]); }
+  const T=tot||L.reduce((s,x)=>s+x[1],0); if(!T)return '';
+  const c=(x,i)=>x[0]==='Other'?'var(--ink-faint)':MIXC[i];
+  return `<div class="mixb"><h4>${esc(title)}</h4><div class="mbar">${L.map((x,i)=>`<i style="flex:${x[1]};background:${c(x,i)}" title="${esc(x[0])}: ${(x[1]/T*100).toFixed(0)}%"></i>`).join('')}</div><ul class="mleg">${L.map((x,i)=>`<li><i style="background:${c(x,i)}"></i><span>${esc(x[0])}</span><b>${(x[1]/T*100).toFixed(0)}%</b></li>`).join('')}</ul></div>`;
+}
+const IXN={SP500:'S&P 500',SP400:'MidCap 400',NDX:'Nasdaq-100'};
+function renderAbout(r,pf,dd){
+  const el=$('#about'); if(!el)return; dd=dd||{};
+  const sg=(dd.sg||{}).a, ys=dd.is||[];
+  const P=pf&&pf.ab&&pf.src!=='sec'?parseAbout(pf.ab):{makes:[],uses:[]};
+  const age=pf&&pf.fd?new Date().getUTCFullYear()-pf.fd:null;
+  const fye=ys.length?new Date(ys[ys.length-1].e+'T00:00:00Z').toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'}):null;
+  const head=P.kind||(pf&&pf.src==='sec'&&pf.ab?pf.ab:'')||r.sub||r.s||'Company';
+  const facts=[['Founded',pf&&pf.fd?`${pf.fd}<small>${age>0?age+' years ago':''}</small>`:null],['Headquarters',pf&&pf.hq?esc(pf.hq):null],['Industry',esc(r.sub||r.s||'—')],['Fiscal year ends',fye],
+    ['Revenue, last 12 months',isN(r.rev)?money(r.rev)+(r.cur&&r.cur!=='USD'?' '+esc(r.cur):'')+(isN(r.rg)?`<small>${sgn(r.rg,0)} on a year ago</small>`:''):null],['Market value',isN(r.mc)?money(r.mc):null],
+    ['Index',(r.ix||[]).length?esc(r.ix.map(x=>IXN[x]||x).join(' · ')):null]].filter(x=>x[1]);
+  const chips=(lab,arr)=>arr&&arr.length?`<div class="crow"><span class="clab">${esc(lab)}</span><div class="chips3">${arr.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:'';
+  let mixes='';
+  if(sg){ const useSeg=sg.seg&&sg.seg.length>=2, L=useSeg?sg.seg:sg.prod;
+    if(L&&L.length>=2)mixes+=mixBar(L.map(x=>[x[0],x[1]]),sg.rev,(useSeg?'Revenue by business':'Revenue by product')+' · '+yl(sg.e));
+    if(sg.geo&&sg.geo.length>=2)mixes+=mixBar(sg.geo.map(x=>[x[0],x[1]]),sg.rev,'Revenue by region · '+yl(sg.e)); }
+  const src=pf&&pf.ab?(pf.src==='sec'?'SEC registrant record':`<a href="https://en.wikipedia.org/wiki/${encodeURIComponent((pf.wt||'').replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA)`):'';
+  el.innerHTML=`<span class="kick">The business</span><p class="bhead"></p>${!P.makes.length&&P.line?'<p class="bline"></p>':''}
+    <div class="bchips">${chips(P.verb||'Makes',P.makes)}${chips('For',P.uses)}</div>
+    <div class="facts3">${facts.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+    ${mixes?`<div class="mixes">${mixes}</div>`:''}
+    ${pf&&pf.ab&&pf.src!=='sec'?`<details class="fulld"><summary>Read the full description</summary><p></p><small>Source: ${src}</small></details>`:pf&&pf.src==='sec'?`<p class="xp">Source: ${src}.</p>`:''}`;
+  el.querySelector('.bhead').textContent=head;
+  const bl=el.querySelector('.bline'); if(bl)bl.textContent=P.line;
+  const fd=el.querySelector('.fulld p'); if(fd)fd.textContent=pf.ab;
+}
+
+/* ---------- trajectory cards (animated) ---------- */
+let revealIO=null;
+function reveal(el){ if(!el)return; if(!('IntersectionObserver' in window)){ el.classList.add('in'); return; }
+  if(!revealIO)revealIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); revealIO.unobserve(e.target);} }),{threshold:.2});
+  revealIO.observe(el); }
+function miniBars(vals){ const W=200,H=70, v=vals.map(x=>isN(x)?x:0), mx=Math.max(...v.map(Math.abs),1e-9), bw=W/v.length;
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${v.map((x,i)=>{ const h=Math.max(2,Math.abs(x)/mx*(H-6)); return `<rect class="gb" style="transition-delay:${i*90}ms" x="${(i*bw+bw*0.17).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(bw*0.66).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${x<0?'var(--negative)':'var(--s1)'}" fill-opacity="${i===v.length-1?1:.5}"/>`; }).join('')}</svg>`; }
+function miniLine(vals){ const W=200,H=70, pts=vals.map((x,i)=>[i,x]).filter(p=>isN(p[1])); if(pts.length<2)return '';
+  const lo=Math.min(...pts.map(p=>p[1])), hi=Math.max(...pts.map(p=>p[1])), X=i=>6+i/(vals.length-1)*(W-12), Y=v=>H-8-((v-lo)/((hi-lo)||1))*(H-16);
+  const d=pts.map((p,j)=>(j?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' '), lp=pts[pts.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="gl" d="${d}" pathLength="1" fill="none" stroke="var(--s1)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle class="gd" cx="${X(lp[0]).toFixed(1)}" cy="${Y(lp[1]).toFixed(1)}" r="4.5" fill="var(--s1)" stroke="var(--paper)" stroke-width="2"/></svg>`; }
+function renderTraj(r,dd){
+  const el=$('#traj'); if(!el)return;
+  const y=((dd||{}).y||[]).slice(-6); if(y.length<2){ el.hidden=true; return; }
+  const ax=`<span class="tax"><span>${fyLab(y[0].e)}</span><span>${fyLab(y[y.length-1].e)}</span></span>`;
+  const pill=(t,c)=>`<span class="pill ${c||''}">${t}</span>`, C=[];
+  const c=isN(r.cagr5)?r.cagr5:r.cagr3, yrs=isN(r.cagr5)?5:3;
+  if(isN(c)){ const p=c<0?pill('Shrinking','neg'):isN(r.rg)&&r.rg>c+0.05?pill('Accelerating','pos'):isN(r.rg)&&r.rg<c-0.05?pill('Slowing','neg'):pill('Steady');
+    C.push(['Revenue growth',`${c>=0?'+':'−'}${Math.abs(c*100).toFixed(0)}%<small>/yr</small>`,p,miniBars(y.map(v=>v.rev)),`${yrs}-year compound rate${isN(r.rg)?` · last 12 months ${r.rg>=0?'+':'−'}${Math.abs(r.rg*100).toFixed(0)}%`:''}`]); }
+  if(!r.bank&&isN(r.opm)){ const d=r.dopm3, p=isN(d)&&d>0.02?pill('Expanding','pos'):isN(d)&&d<-0.02?pill('Contracting','neg'):pill('Stable');
+    C.push(['Operating margin',`${(r.opm*100).toFixed(0)}%`,p,miniLine(y.map(v=>v.opm)),isN(d)?`${d>=0?'+':'−'}${Math.abs(d*100).toFixed(0)} pts over 3 years`:'Profit per dollar of sales']); }
+  const rk=r.bank?'roe':'roic';
+  if(isN(r.ret5)){ const v=r.ret5, p=v>0.2?pill('Exceptional','pos'):v>0.12?pill('Good','pos'):v>0.06?pill('Average'):pill('Weak','neg');
+    C.push([r.bank?'Return on equity':'Return on capital',`${(v*100).toFixed(0)}%`,p,miniBars(y.map(z=>z[rk])),'5-year average'+(isN(r.ret)?` · latest ${(r.ret*100).toFixed(0)}%`:'')]); }
+  if(isN(r.shch3)){ const v=r.shch3, p=v<-0.005?pill('Buybacks','pos'):v>0.02?pill('Dilution','neg'):pill('Flat');
+    C.push(['Share count',`${v>0?'+':v<0?'−':''}${Math.abs(v*100).toFixed(1)}%<small>/yr</small>`,p,miniLine(y.map(z=>z.sh)),v<0?'Falling: each share owns more of the company':'Rising: each share owns less of the company']); }
+  if(isN(r.psh)&&isN(r.ps)){ const v=r.psh, p=v<=0.25?pill('Cheap vs own history','pos'):v>=0.75?pill('Rich vs own history','neg'):pill('Mid-range');
+    C.push(['Valuation',`${r.ps.toFixed(1)}×<small> sales</small>`,p,`<div class="gauge"><span class="gt"></span><i class="gm" style="--p:${(v*100).toFixed(0)}%"></i><span class="gl0">5-yr low</span><span class="gl1">5-yr high</span></div>`,`5-year median ${isN(r.psmed)?r.psmed.toFixed(1)+'×':'—'} · ${v<=0.02?'the cheapest in 5 years':v>=0.98?'the most expensive in 5 years':`cheaper than ${(100-v*100).toFixed(0)}% of the past 5 years`}`,true]); }
+  if(!C.length){ el.hidden=true; return; }
+  el.hidden=false;
+  el.innerHTML=`<header><div><span class="kick">Trajectory</span><h3>Where the business is heading</h3><p class="why">What the reported numbers show, fiscal ${fyLab(y[0].e)} to ${fyLab(y[y.length-1].e)}. Not a forecast.</p></div></header>
+    <div class="tgrid">${C.map(([t,b,p,ch,sub,noax])=>`<div class="tcard"><span class="tl">${t}</span><b class="tb">${b}</b>${p}<div class="tch">${ch}</div>${noax?'':ax}<span class="tsub">${sub}</span></div>`).join('')}</div>`;
+  reveal(el);
+}
+
+/* ---------- balance sheet, in detail ---------- */
+const BX={cash:['Cash & equivalents','Bank balances and deposits available now.'],sti:['Short-term investments','Marketable securities that can be sold within a year.'],ar:['Accounts receivable','Money customers owe for things already delivered.'],inv:['Inventory','Products and materials not yet sold.'],prep:['Prepaid & other current assets','Bills paid in advance and other short-term items.'],o_ca:['Other, not broken out','Short-term assets the filing reports only in total.'],
+ ppe:['Property, plant & equipment','Buildings, factories, data centres and machines, after depreciation.'],rou:['Leased assets (right of use)','Offices, stores and equipment rented on long leases.'],gw:['Goodwill','Premium paid above fair value in past acquisitions.'],intg:['Intangible assets','Patents, brands and customer relationships bought in deals.'],lti:['Long-term investments','Securities and stakes held for more than a year.'],eqm:['Stakes in other companies','Significant minority holdings, accounted by equity method.'],eqp:['Listed equity holdings','Shares in public companies, at market value.'],eqn:['Private company stakes','Shares in unlisted companies, at cost adjusted for known price changes.'],trd:['Trading securities','Securities held for short-term trading.'],resale:['Reverse repos & fed funds','Short-term secured lending to other institutions.'],dta:['Deferred tax assets','Tax prepaid or deductible in later years.'],onca:['Other long-term assets',''],o_nca:['Other, not broken out','Long-term assets the filing reports only in total.'],
+ ap:['Accounts payable','What it owes suppliers.'],accr:['Accrued expenses','Wages, bonuses and bills incurred but not yet paid.'],defr:['Deferred revenue','Cash customers paid upfront for products or service still to come.'],std:['Short-term debt','Borrowings due within a year, including the current part of long-term debt.'],lcur:['Lease liabilities, current','Rent due in the next year on long leases.'],taxc:['Taxes payable','Income tax owed for the period.'],ocl:['Other current liabilities',''],o_cl:['Other, not broken out','Short-term obligations the filing reports only in total.'],
+ ltd:['Long-term debt','Bonds and loans due after a year.'],lnc:['Lease liabilities, long-term','Rent owed beyond a year on long leases.'],defrn:['Deferred revenue, long-term','Prepayments for service delivered after a year.'],dtl:['Deferred tax liabilities','Tax expected to be paid later on profits already booked.'],taxn:['Long-term taxes payable','Tax owed beyond a year.'],oncl:['Other long-term liabilities',''],o_ncl:['Other, not broken out','Long-term obligations the filing reports only in total.'],
+ paid:['Paid-in capital','Money from issuing shares, plus stock compensation.'],re:['Retained earnings','Profits kept in the business over its life, after dividends.'],aoci:['Other comprehensive income','Currency and investment gains or losses not yet in profit.'],tsy:['Treasury stock','Shares bought back and held. Reduces equity.'],nci:['Minority interests','Part of subsidiaries owned by outside shareholders.'],o_eq:['Other, not broken out',''],
+ loans:['Loans','Money lent to customers, after loss reserves.'],afs:['Securities available for sale','Bonds that may be sold, at market value.'],htm:['Securities held to maturity','Bonds the bank intends to hold until they mature.'],dep:['Customer deposits','Money customers keep at the bank. Owed back on demand.']};
+const GN={ca:'Current assets',nca:'Long-term assets',cl:'Current liabilities',ncl:'Long-term liabilities',eq:"Shareholders' equity"};
 function renderBalance(r,b,ys){
   const box=$('#balst'); if(!box)return;
   if(!b){ box.hidden=true; return; }
-  const net=isN(b.cash)&&isN(b.debt)?b.cash-b.debt:null, cr=isN(b.ca)&&isN(b.cl)&&b.cl?b.ca/b.cl:null, de=isN(b.debt)&&isN(b.eq)&&b.eq>0?b.debt/b.eq:null, gw=isN(b.gw)&&isN(b.assets)&&b.assets?b.gw/b.assets:null;
-  const cells=[['Cash & short-term investments',money(b.cash),'Money available immediately.'],['Total debt',money(b.debt),'Borrowings that must be repaid with interest.'],['Net cash (debt)',isN(net)?`<span class="${net>=0?'pos':'neg'}">${money(net)}</span>`:'—','Cash minus debt. Positive is a cushion; negative is leverage.'],['Shareholders’ equity',money(b.eq),'What would be left for owners if assets paid off all liabilities.'],
-    ['Total assets',money(b.assets),'Everything the company owns or is owed.'],['Total liabilities',money(b.liab),'Everything the company owes.'],['Current ratio',isN(cr)?cr.toFixed(2)+'×':'—','Short-term assets ÷ short-term bills. Above 1× means it can cover the next year’s obligations.'],['Debt to equity',isN(de)?de.toFixed(2)+'×':'—','How much borrowing supports each dollar of owners’ money. Lower is safer.']];
-  if(isN(gw)&&gw>0.05)cells.push(['Goodwill, % of assets',pct(gw,0),'Premium paid for past acquisitions. Large amounts can be written down if deals disappoint.']);
-  let tk=r.bank?'Banks run on leverage by design: their assets are mostly loans funded by deposits, so debt ratios aren’t comparable with other companies.':isN(net)&&net>0?`The company holds more cash than debt (${money(net)} net cash), so it can fund itself without borrowing.`:isN(net)&&isN(r.nde)?`Net debt is ${money(-net)}, about ${r.nde.toFixed(1)}× a year of EBITDA${r.nde>3?': on the high side, which limits flexibility in a downturn.':r.nde>1.5?': manageable.':': comfortable.'}`:'';
+  const items=b.items||[], T=b.tot||{};
+  const has=id=>items.some(z=>z[0]===id), V=id=>{ const x=items.find(z=>z[0]===id); return x?x[2]:0; };
+  const chg=(a,p)=>isN(a)&&isN(p)&&p!==0?(a-p)/Math.abs(p):null;
+  const A=T.assets?T.assets[0]:b.assets, Lb=T.liab?T.liab[0]:b.liab, E=T.eq?T.eq[0]:b.eq;
+  let vis='';
+  if(isN(A)&&A>0&&!r.bank){
+    const ag=[['Cash & investments',V('cash')+V('sti')+V('lti')+V('eqm')+V('eqp')+V('eqn'),'var(--s1)'],['Receivables',V('ar'),'var(--s3)'],['Inventory',V('inv'),'var(--s4)'],['Property & leased assets',V('ppe')+V('rou'),'var(--s2)'],['Goodwill & intangibles',V('gw')+V('intg'),'var(--accent)']];
+    ag.push(['Everything else',Math.max(0,A-ag.reduce((s,x)=>s+x[1],0)),'var(--ink-faint)']);
+    let lg=[];
+    if(isN(Lb)){ lg=[['Debt',V('std')+V('ltd'),'var(--negative)'],['Owed to suppliers & staff',V('ap')+V('accr'),'var(--s2)'],['Customer prepayments',V('defr')+V('defrn'),'var(--s3)'],['Leases',V('lcur')+V('lnc'),'var(--s4)']];
+      lg.push(['Other liabilities',Math.max(0,Lb-lg.reduce((s,x)=>s+x[1],0)),'var(--ink-faint)']); }
+    if(isN(E)&&E>0)lg.push(["Shareholders' equity",E,'var(--positive)']);
+    const R=lg.reduce((s,x)=>s+x[1],0), M=Math.max(A,R)||1;
+    const col=(arr,tot)=>`<div class="bwrap"><div class="bcol" style="height:${(tot/M*100).toFixed(1)}%">${arr.filter(x=>x[1]>0).map(x=>`<i style="flex:${x[1]};background:${x[2]}" title="${esc(x[0])}: ${money(x[1])}"></i>`).join('')}</div></div>`;
+    const leg=(arr,tot)=>`<ul class="bleg">${arr.filter(x=>x[1]>0).map(x=>`<li><i style="background:${x[2]}"></i><span>${esc(x[0])}</span><b>${money(x[1])}</b><em>${(x[1]/tot*100).toFixed(0)}%</em></li>`).join('')}</ul>`;
+    vis=`<div class="bvis"><div class="bside"><h4>What it owns <b>${money(A)}</b></h4><div class="bbody">${col(ag,A)}${leg(ag,A)}</div></div>${lg.length?`<div class="bside"><h4>What it owes, plus owners' share <b>${money(R)}</b></h4><div class="bbody">${col(lg,R)}${leg(lg,R)}</div></div>`:''}</div>
+      ${isN(E)&&E<0?`<p class="takeaway">Shareholders' equity is negative (${money(E)}). Buybacks and dividends over the years have exceeded the profit kept in the business. Common for mature cash generators; on its own it isn't a solvency warning, but it makes debt ratios meaningless.</p>`:''}`;
+  }
+  // particulars
+  let rows='';
+  const tr=(lab,x,v,p,cls)=>`<tr class="${cls||''}"><td class="l"><b>${esc(lab)}</b>${x?`<small>${esc(x)}</small>`:''}</td><td>${money(v)}</td><td>${isN(p)?money(p):'<span class="dim">—</span>'}</td><td>${sgn(chg(v,p),0)}</td></tr>`;
+  const TOT={ca:'ca',nca:'nca',cl:'cl',ncl:'ncl',eq:'eq'};
+  ['ca','nca','cl','ncl','eq'].forEach(g=>{ const its=items.filter(x=>x[1]===g); const t=T[TOT[g]]; if(!its.length&&!t)return;
+    rows+=`<tr class="grp"><td class="l" colspan="4">${GN[g]}</td></tr>`;
+    its.sort((a,b)=>(a[0].startsWith('o_')-b[0].startsWith('o_'))||Math.abs(b[2])-Math.abs(a[2])).forEach(([id,_,v,p])=>{ const L=BX[id]||[id,'']; rows+=tr(L[0],L[1],v,id.startsWith('o_')&&!(p>0)?null:p,'sub'); });
+    if(t)rows+=tr('Total '+GN[g].toLowerCase(),'',t[0],t[1],'tot');
+    if(g==='nca'&&T.assets)rows+=tr('Total assets','Everything the company owns or is owed.',T.assets[0],T.assets[1],'tot big');
+    if(g==='ncl'&&T.liab)rows+=tr('Total liabilities','Everything the company owes.',T.liab[0],T.liab[1],'tot big'); });
+  const tbl=rows?`<div class="tablewrap" style="display:block"><table class="stbl"><thead><tr><th class="l">Particulars</th><th>${fmtDate(b.e)}</th><th>${b.pe?fmtDate(b.pe):'Year earlier'}</th><th>Change</th></tr></thead><tbody>${rows}</tbody></table></div>`:'';
+  // extra panels
+  const ex=[];
+  if(b.lad){ const v=b.lad.v, tot=v.reduce((s,x)=>s+x[1],0), mx=Math.max(...v.map(x=>x[1]),1), near=v[0][1]+v[1][1];
+    ex.push(`<div class="bx"><h4>When its debt comes due</h4><p class="cap">Principal repayments, from the 10-K as of ${fmtDate(b.lad.e)}.</p>${v.map(([n,x])=>`<div class="hbar"><span>${n}</span><span class="tr"><i style="width:${(x/mx*100).toFixed(1)}%;background:var(--negative)"></i></span><span>${money(x)}</span></div>`).join('')}<p class="xp">${tot?`${(near/tot*100).toFixed(0)}% is due within two years.`:''}${isN(b.cash)&&near?` Cash on hand covers ${(b.cash/near).toFixed(1)}× of that.`:''}</p></div>`); }
+  const invT=V('cash')+V('sti')+V('lti')+V('eqm')+V('eqp')+V('eqn');
+  if(invT>0){ const L=[['Cash & equivalents',V('cash')],['Short-term investments',V('sti')],['Long-term investments',V('lti')],['Stakes in other companies',V('eqm')],['Listed equity holdings',V('eqp')],['Private company stakes',V('eqn')]].filter(x=>x[1]>0);
+    ex.push(`<div class="bx"><h4>Cash and investments</h4><p class="cap">${money(invT)} in total${isN(r.mc)?`, ${(invT/r.mc*100).toFixed(1)}% of market value`:''}.</p>${mixBar(L,invT,'Split')}</div>`); }
+  if(b.invmix){ const v=b.invmix.v, t=v.reduce((s,x)=>s+x[1],0), fg=v[2][1]/t;
+    ex.push(`<div class="bx"><h4>What its inventory is made of</h4><p class="cap">As of ${fmtDate(b.invmix.e)}.</p>${mixBar(v,t,'Inventory '+money(t))}<p class="xp">${fg>0.5?'Mostly finished goods waiting to be sold. Watch for build-ups if sales slow.':'Mostly materials and work in progress: production for future sales.'}</p></div>`); }
+  if(b.ppe){ const d=b.ppe.a/b.ppe.g, y=ys&&ys.length?ys[ys.length-1]:null, ratio=y&&isN(y.cpx)&&isN(y.da)&&y.da>0?y.cpx/y.da:null;
+    ex.push(`<div class="bx"><h4>How old its equipment is</h4><p class="cap">Property & equipment at cost ${money(b.ppe.g)}, depreciated ${money(b.ppe.a)} so far.</p><div class="meter"><i style="width:${Math.min(100,d*100).toFixed(0)}%"></i></div><p class="xp"><b>${(d*100).toFixed(0)}% depreciated.</b> ${d>0.6?'An ageing asset base that may need heavy reinvestment.':d<0.35?'A young asset base: much of it was built recently.':'A middle-aged asset base.'}${isN(ratio)?` Capex was ${ratio.toFixed(1)}× depreciation in ${yl(y.e)}${ratio>1.5?': building new capacity.':ratio<0.9?': spending less than it wears out.':'.'}`:''}</p></div>`); }
+  // ratios
+  const ca=T.ca?T.ca[0]:b.ca, cl=T.cl?T.cl[0]:b.cl, debt=isN(b.debt)?b.debt:null, net=isN(b.cash)&&isN(debt)?b.cash-debt:null, sh=isN(r.mc)&&isN(r.p)&&r.p?r.mc/r.p:null;
+  const tang=isN(E)?E-V('gw')-V('intg'):null;
+  const cells=[['Net cash (debt)',isN(net)?`<span class="${net>=0?'pos':'neg'}">${money(net)}</span>`:'—','Cash minus debt. Positive is a cushion; negative is leverage.'],
+    ['Current ratio',isN(ca)&&isN(cl)&&cl?(ca/cl).toFixed(2)+'×':'—','Short-term assets ÷ short-term bills. Above 1× covers the next year.'],
+    ['Quick ratio',isN(ca)&&isN(cl)&&cl?((ca-V('inv'))/cl).toFixed(2)+'×':'—','Same, excluding inventory, which can be slow to turn into cash.'],
+    ['Working capital',isN(ca)&&isN(cl)?money(ca-cl):'—','Short-term assets minus short-term bills.'],
+    ['Debt to equity',isN(debt)&&isN(E)&&E>0?(debt/E).toFixed(2)+'×':'—','Borrowing per dollar of owners’ money. Lower is safer.'],
+    ['Book value per share',isN(E)&&sh?'$'+(E/sh).toFixed(2):'—',isN(E)&&sh&&E>0&&isN(r.p)?`The share price is ${(r.p/(E/sh)).toFixed(1)}× book value.`:'Equity divided by shares.'],
+    ['Tangible book value',isN(tang)?money(tang):'—','Equity excluding goodwill and intangibles: hard assets owners could claim.'],
+    ['Goodwill & intangibles',isN(A)&&A?pct((V('gw')+V('intg'))/A,0)+' of assets':'—','Large amounts can be written down if past deals disappoint.']];
+  const tk=r.bank?'Banks run on leverage by design: their assets are mostly loans funded by deposits, so debt ratios aren’t comparable with other companies.':isN(net)&&net>0?`The company holds more cash than debt (${money(net)} net cash), so it can fund itself without borrowing.`:isN(net)&&isN(r.nde)?`Net debt is ${money(-net)}, about ${r.nde.toFixed(1)}× a year of EBITDA${r.nde>3?': on the high side, which limits flexibility in a downturn.':r.nde>1.5?': manageable.':': comfortable.'}`:'';
   box.hidden=false;
-  box.innerHTML=`<header><div><span class="kick">Financial strength</span><h3>Balance sheet</h3><p class="why">As of ${fmtDate(b.e)}, from the latest SEC filing.</p></div></header><div class="bsg">${cells.map(([a,v,x])=>`<div><span>${a}</span><b>${v}</b><p class="xp">${x}</p></div>`).join('')}</div>${tk?`<p class="takeaway">${tk}</p>`:''}`;
+  box.innerHTML=`<header><div><span class="kick">Financial strength</span><h3>Balance sheet</h3><p class="why">As of ${fmtDate(b.e)}${b.pe?`, compared with ${fmtDate(b.pe)}`:''}. Every line as tagged in the company's SEC filings; "other" lines are what the filing doesn't break out.</p></div></header>
+    ${vis}<div class="bsg" style="margin-top:16px">${cells.map(([a,v,x])=>`<div><span>${a}</span><b>${v}</b><p class="xp">${x}</p></div>`).join('')}</div>
+    ${ex.length?`<div class="bxg">${ex.join('')}</div>`:''}
+    ${tbl?`<h4 class="sub4">Line by line</h4>${tbl}`:''}${tk?`<p class="takeaway">${tk}</p>`:''}`;
+  reveal(box.querySelector('.bvis'));
 }
+
+/* ---------- valuation tool: DCF + reverse DCF ---------- */
+function dcf(cf,g1,g2,tg,dr,nc,sh){ if(!(dr>tg)||!sh)return null; let v=0,c=cf; for(let t=1;t<=10;t++){ c*=1+(t<=5?g1:g2); v+=c/Math.pow(1+dr,t); } const tv=c*(1+tg)/(dr-tg)/Math.pow(1+dr,10); return {ps:(v+tv+nc)/sh,pv:v,tv}; }
+function impliedG(cf,tg,dr,nc,sh,price){ if(!(cf>0))return null; const f=g=>dcf(cf,g,g,tg,dr,nc,sh).ps-price; let lo=-0.6,hi=1.5; if(f(lo)>0)return lo; if(f(hi)<0)return null; for(let i=0;i<60;i++){ const m=(lo+hi)/2; if(f(m)>0)hi=m; else lo=m; } return (lo+hi)/2; }
+function renderValue(r){
+  const box=$('#value'); if(!box)return;
+  if(!isN(r.p)||!isN(r.mc)||!r.p||(r.cur&&r.cur!=='USD')){ box.hidden=true; return; }
+  const sh=r.mc/r.p, ni=isN(r.nm)&&isN(r.rev)?r.nm*r.rev:null, opts=[];
+  if(!r.bank&&isN(r.fcfa))opts.push(['fcfa','Free cash flow after stock pay',r.fcfa]);
+  if(!r.bank&&isN(r.fcf))opts.push(['fcf','Free cash flow',r.fcf]);
+  if(isN(ni))opts.push(['ni','Net income',ni]);
+  if(!opts.length){ box.hidden=true; return; }
+  const base=opts.find(o=>o[2]>0)||opts[0], hist=isN(r.cagr5)?r.cagr5:r.cagr3;
+  const g1=Math.round(Math.max(0,Math.min(0.3,isN(hist)?hist*0.8:0.08))*100);
+  const D0={src:base[0],cf:+(base[2]/1e9).toFixed(3),g1,g2:Math.round(g1/2),tg:3,dr:10,nc:r.bank?0:+((isN(r.netdebt)?-r.netdebt:0)/1e9).toFixed(3)};
+  const f=(id,lab,val,step,unit,help)=>`<div class="vf"><label for="v-${id}">${lab}</label><div class="vfi"><input id="v-${id}" type="number" inputmode="decimal" step="${step}" value="${val}"><span>${unit}</span></div>${help?`<small>${help}</small>`:''}</div>`;
+  box.hidden=false;
+  box.innerHTML=`<header><div><span class="kick">Investor tool</span><h3>What is it worth?</h3><p class="why">A 10-year discounted cash flow, prefilled from the latest filings. Change any input and every number updates. A model of your assumptions, not a prediction.</p></div>
+    <div class="seg" role="group" aria-label="Scenario"><button type="button" data-sc="bear">Bear</button><button type="button" data-sc="base" aria-pressed="true">Base</button><button type="button" data-sc="bull">Bull</button></div></header>
+    <div class="vgrid"><div class="vin">
+      <div class="vf"><label for="v-src">Start from</label><select id="v-src">${opts.map(o=>`<option value="${o[0]}" ${o[0]===D0.src?'selected':''}>${o[1]} · ${money(o[2])}</option>`).join('')}</select></div>
+      ${f('cf','Cash flow, last 12 months',D0.cf,'0.01','$B','')}
+      ${f('g1','Growth, years 1–5',D0.g1,'1','%/yr',isN(hist)?`Revenue grew ${(hist*100).toFixed(0)}%/yr over the past ${isN(r.cagr5)?5:3} years.`:'')}
+      ${f('g2','Growth, years 6–10',D0.g2,'1','%/yr','Growth usually fades as a company gets bigger.')}
+      ${f('tg','Growth after year 10',D0.tg,'0.5','%/yr','Forever. Keep it near long-run GDP growth (2–3%).')}
+      ${f('dr','Discount rate',D0.dr,'0.5','%','The yearly return you require. Higher for riskier businesses.')}
+      ${f('nc','Net cash (debt)',D0.nc,'0.01','$B','Added to the value of the business. Negative means debt.')}
+      <button class="linkbtn" type="button" id="v-reset">Reset to defaults</button></div>
+    <div class="vout" id="vout" aria-live="polite"></div></div>
+    <h4 class="sub4">Sensitivity: value per share</h4><p class="cap">Rows: discount rate. Columns: growth in years 1–5 (years 6–10 at half). Green cells are above today's price of $${r.p.toFixed(2)}.</p><div class="tablewrap" style="display:block" id="vsens"></div>`;
+  const get=()=>({cf:(+$('#v-cf').value||0)*1e9,g1:(+$('#v-g1').value||0)/100,g2:(+$('#v-g2').value||0)/100,tg:(+$('#v-tg').value||0)/100,dr:(+$('#v-dr').value||0)/100,nc:(+$('#v-nc').value||0)*1e9});
+  const calc=()=>{
+    const s=get(), out=$('#vout'), res=dcf(s.cf,s.g1,s.g2,s.tg,s.dr,s.nc,sh);
+    if(!res||!(s.cf>0)){ out.innerHTML=`<p class="empty">${s.cf>0?'The discount rate must be higher than the growth after year 10.':'Starting cash flow is zero or negative, so a cash-flow valuation isn’t meaningful. Enter a cash flow you expect the business to reach to test a scenario.'}</p>`; $('#vsens').innerHTML=''; return; }
+    const up=res.ps/r.p-1, bear=dcf(s.cf,s.g1*0.5,s.g2*0.5,s.tg,s.dr+0.01,s.nc,sh), bull=dcf(s.cf,s.g1*1.3,s.g2*1.3,s.tg,Math.max(s.tg+0.01,s.dr-0.01),s.nc,sh);
+    const ig=impliedG(s.cf,s.tg,s.dr,s.nc,sh,r.p), tvs=res.tv/(res.pv+res.tv);
+    const vals=[bear.ps,res.ps,bull.ps,r.p], lo=Math.min(...vals)*0.9, hi=Math.max(...vals)*1.05, X=v=>((v-lo)/(hi-lo)*100).toFixed(1);
+    out.innerHTML=`<div class="vbig"><span>Fair value per share</span><b>$${res.ps.toFixed(2)}</b><span class="pill ${up>=0?'pos':'neg'}">${up>=0?'+':'−'}${Math.abs(up*100).toFixed(0)}% vs price $${r.p.toFixed(2)}</span></div>
+      <div class="vrange"><div class="vtr"><span class="vband" style="left:${X(bear.ps)}%;width:${(X(bull.ps)-X(bear.ps)).toFixed(1)}%"></span>${[['Bear',bear.ps],['Base',res.ps],['Bull',bull.ps]].map(([n,v])=>`<i class="vtick" style="left:${X(v)}%"></i><em class="vlab" style="left:${X(v)}%">${n}<br>$${v.toFixed(0)}</em>`).join('')}<i class="vprice" style="left:${X(r.p)}%"></i><em class="vplab" style="left:${X(r.p)}%">Price $${r.p.toFixed(0)}</em></div></div>
+      <div class="vfacts"><div><span>What today's price implies</span><b>${ig===null?'—':(ig>=0?'+':'−')+Math.abs(ig*100).toFixed(1)+'%/yr'}</b><small>cash-flow growth for 10 years, at your discount rate</small></div>
+        <div><span>Margin of safety</span><b class="${up>=0?'pos':'neg'}">${up>=0?(Math.min(1,1-r.p/res.ps)*100).toFixed(0)+'%':'None'}</b><small>${up>=0?'how far the price could fall and still be at fair value':'the price is above this fair value'}</small></div>
+        <div><span>Value from beyond year 10</span><b>${(tvs*100).toFixed(0)}%</b><small>${tvs>0.75?'Most of the value rests on the distant future: small changes swing it a lot.':'Share of value from after year 10.'}</small></div></div>
+      <p class="takeaway">${ig===null?'':`At $${r.p.toFixed(2)} the market is pricing in about ${(ig*100).toFixed(0)}% a year cash-flow growth for a decade${isN(hist)?`, against ${(hist*100).toFixed(0)}% a year revenue growth over the past ${isN(r.cagr5)?5:3} years`:''}. `}${up>0.25?'On these inputs the shares look undervalued.':up<-0.25?'On these inputs the shares look expensive.':'On these inputs the shares look roughly fairly priced.'} Test the bear case before acting.</p>`;
+    const drs=[-2,-1,0,1,2].map(d=>s.dr+d/100).filter(d=>d>s.tg), gs=[-10,-5,0,5,10].map(d=>s.g1+d/100);
+    $('#vsens').innerHTML=`<table class="stbl sens"><thead><tr><th class="l">Discount</th>${gs.map(g=>`<th>${(g*100).toFixed(0)}%</th>`).join('')}</tr></thead><tbody>${drs.map(d=>`<tr><td class="l"><b>${(d*100).toFixed(1)}%</b></td>${gs.map(g=>{ const v=dcf(s.cf,g,g/2,s.tg,d,s.nc,sh); const cur=Math.abs(d-s.dr)<1e-9&&Math.abs(g-s.g1)<1e-9; return `<td class="${v&&v.ps>=r.p?'up':'dn'}${cur?' cur':''}">${v?'$'+v.ps.toFixed(0):'—'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+  };
+  const setv=o=>{ for(const k in o){ const el=$('#v-'+k); if(el)el.value=o[k]; } calc(); };
+  box.querySelector('.vin').addEventListener('input',e=>{ if(e.target.id==='v-src')return; box.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed','false')); calc(); });
+  $('#v-src').addEventListener('change',e=>{ const o=opts.find(x=>x[0]===e.target.value); setv({cf:+(o[2]/1e9).toFixed(3)}); });
+  $('#v-reset').addEventListener('click',()=>{ $('#v-src').value=D0.src; setv(D0); box.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc==='base')); });
+  box.querySelectorAll('[data-sc]').forEach(b=>b.addEventListener('click',()=>{ const sc=b.dataset.sc; box.querySelectorAll('[data-sc]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    if(sc==='base')setv({g1:D0.g1,g2:D0.g2,dr:D0.dr}); if(sc==='bear')setv({g1:Math.round(D0.g1*0.5),g2:Math.round(D0.g2*0.5),dr:D0.dr+1}); if(sc==='bull')setv({g1:Math.round(D0.g1*1.3),g2:Math.round(D0.g2*1.3),dr:D0.dr-1}); }));
+  calc();
+}
+
+function toTop(){ try{ if('scrollRestoration' in history)history.scrollRestoration='manual'; }catch(e){} window.scrollTo(0,0); const se=document.scrollingElement||document.documentElement; se.scrollTop=0; document.body.scrollTop=0; }
 function viewStock(t){
   scoreAll();
   const r=rows.find(x=>x.t===t);
@@ -1122,14 +1423,15 @@ function viewStock(t){
       <div class="sp-price"><span>Price <b>$${isN(r.p)?r.p.toFixed(2):'—'}</b></span><span>Market cap <b>${money(r.mc)}</b></span><span>52-wk high <b>$${isN(r.hi)?r.hi.toFixed(2):'—'}</b> ${isN(r.off)?'('+(r.off*100).toFixed(0)+'%)':''}</span><span>6m <b>${sgn(r.r6,0)}</b></span><span>12m <b>${sgn(r.r12,0)}</b></span></div>
     </div>
     <div class="scorebox"><div class="big num">${r.score.toFixed(0)}</div><div class="rk"><span>Rank <b>#${r.rank??'—'}</b> of ${rows.filter(x=>x.rank).length}</span><span><b>#${r.srank??'—'}</b> of ${r.sn??'—'} in ${esc(r.s||'sector')}</span><span>${esc(S.preset||'Custom')} weights${S.sectorRel?', within sector':''}</span></div></div></div>
-    <nav class="stocknav" aria-label="Sections"><a href="#" data-go="about">Business</a><a href="#" data-go="streams">Revenue streams</a><a href="#" data-go="flowbox">Money flow</a><a href="#" data-go="incst">Income statement</a><a href="#" data-go="cashst">Cash flow</a><a href="#" data-go="balst">Balance sheet</a><a href="#" data-go="scores">Scores</a><a href="#" data-go="charts">Charts</a><a href="#" data-go="filingsBox">Filings</a><label class="exptog" style="margin-left:auto;padding-left:10px"><input type="checkbox" id="expTog"> Explain each number</label></nav>
-    <section class="about" id="about"><div class="panel"><h3>The business</h3><p class="dim">Loading profile…</p></div>
-      <div class="panel"><h3>Trajectory</h3><p class="cap">What the reported numbers imply. Not a forecast.</p><p class="traj">${esc(trajectory(r))}</p></div></section>
+    <nav class="stocknav" aria-label="Sections"><a href="#" data-go="about">Business</a><a href="#" data-go="traj">Trajectory</a><a href="#" data-go="streams">Revenue streams</a><a href="#" data-go="flowbox">Money flow</a><a href="#" data-go="incst">Income statement</a><a href="#" data-go="cashst">Cash flow</a><a href="#" data-go="balst">Balance sheet</a><a href="#" data-go="value">Valuation</a><a href="#" data-go="scores">Scores</a><a href="#" data-go="charts">Charts</a><a href="#" data-go="filingsBox">Filings</a><label class="exptog" style="margin-left:auto;padding-left:10px"><input type="checkbox" id="expTog"> Explain each number</label></nav>
+    <section class="biz" id="about"><span class="kick">The business</span><p class="dim">Loading…</p></section>
+    <section class="sec2" id="traj" hidden></section>
     <section class="sec2" id="streams" hidden></section>
     <section class="flowbox" id="flowbox" hidden></section>
     <section class="sec2" id="incst" hidden></section>
     <section class="sec2" id="cashst" hidden></section>
     <section class="sec2" id="balst" hidden></section>
+    <section class="sec2" id="value" hidden></section>
     <div class="sp-grid" id="scores">
       <div class="panel"><h3>Factor scores</h3><p class="cap">Percentile vs ${S.sectorRel?'its sector':'all stocks'}. 100 is best.</p><div class="factors">${FACTORS.map(f=>{const v=r.f[f.k]; return `<div class="frow"><span>${f.label}</span><span class="fb"><i style="width:${v===null?0:v*100}%"></i></span><span>${v===null?'—':Math.round(v*100)}</span></div>`;}).join('')}</div>
         <p class="cap" style="margin-top:10px">${S.peakPen&&r.peak?'Includes the 8-point cycle-peak penalty.':''}</p></div>
@@ -1140,13 +1442,13 @@ function viewStock(t){
     <div class="panel" style="margin-top:22px"><h3>Key numbers</h3><div class="kv">${kv.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
       <div class="links"><button class="star" id="wlBtn" type="button" aria-pressed="${WL.includes(r.t)}">${WL.includes(r.t)?'★ On watchlist':'☆ Add to watchlist'}</button><button class="btn" id="cmpBtn" type="button" aria-pressed="${S.cmp.includes(r.t)}">${S.cmp.includes(r.t)?'In compare ✓':'Add to compare'}</button><a href="${sec}" target="_blank" rel="noopener">SEC filings</a><a href="https://finance.yahoo.com/quote/${encodeURIComponent(r.t)}" target="_blank" rel="noopener">Yahoo Finance</a><a href="https://stockanalysis.com/stocks/${encodeURIComponent(r.t.toLowerCase())}/" target="_blank" rel="noopener">StockAnalysis</a></div></div>
   </div>`;
-  window.scrollTo(0,0);
-  document.querySelector('.stocknav').addEventListener('click',e=>{ const a=e.target.closest('[data-go]'); if(!a)return; e.preventDefault(); const el=document.getElementById(a.dataset.go); if(el&&!el.hidden)el.scrollIntoView({behavior:'smooth',block:'start'}); });
+  const born=Date.now(); toTop(); requestAnimationFrame(toTop);
+  document.querySelector('.stocknav').addEventListener('click',e=>{ const a=e.target.closest('[data-go]'); if(!a)return; e.preventDefault(); if(Date.now()-born<800)return; const el=document.getElementById(a.dataset.go); if(el&&!el.hidden)el.scrollIntoView({behavior:'smooth',block:'start'}); });
   $('#expTog').checked=!S.noexp; document.body.classList.toggle('noexp',!!S.noexp);
   $('#expTog').addEventListener('change',e=>{ S.noexp=!e.target.checked; document.body.classList.toggle('noexp',S.noexp); save(); });
   $('#wlBtn').addEventListener('click',e=>{ const on=!WL.includes(r.t); if(on)WL.push(r.t); else WL=WL.filter(x=>x!==r.t); saveMine(); e.target.setAttribute('aria-pressed',on); e.target.textContent=on?'★ On watchlist':'☆ Add to watchlist'; });
   $('#cmpBtn').addEventListener('click',e=>{ const on=!S.cmp.includes(r.t); toggleCmp(r.t,on); e.target.setAttribute('aria-pressed',on); e.target.textContent=on?'In compare ✓':'Add to compare'; });
-  loadDetail().then(D=>{ const dd=D[r.t]||{}; renderAbout(r,dd.pf); renderStreams(r,dd.sg); renderFlow(r,dd.pl); renderIncome(r,dd.is); renderCash(r,dd.is); renderBalance(r,dd.bs,dd.is); renderFilings(r,dd.fl); renderStockCharts(r,D[r.t]||{}); }).catch(()=>{ $('#charts').innerHTML='<p class="empty">History could not be loaded. Reload the page to try again.</p>'; });
+  loadDetail().then(D=>{ const dd=D[r.t]||{}; renderAbout(r,dd.pf,dd); renderTraj(r,dd); renderStreams(r,dd.sg); renderFlow(r,dd.pl); renderIncome(r,dd.is); renderCash(r,dd.is); renderBalance(r,dd.bs,dd.is); renderValue(r); renderFilings(r,dd.fl); renderStockCharts(r,D[r.t]||{}); if(Date.now()-born<1500&&window.scrollY<40)toTop(); }).catch(()=>{ $('#charts').innerHTML='<p class="empty">History could not be loaded. Reload the page to try again.</p>'; });
 }
 function renderStockCharts(r,d){
   const y=d.y||[], q=d.q||[];
