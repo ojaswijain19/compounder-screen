@@ -21,6 +21,7 @@ out=os.environ.get('OUT','../site')
 os.makedirs(out,exist_ok=True)
 open(f'{out}/index.html','w').write(html)
 for f in ('data.json','detail.json'): shutil.copy(f,f'{out}/{f}')
+if os.path.exists('quotes.json'): shutil.copy('quotes.json',f'{out}/quotes.json')
 if os.path.isdir('static'):
     for f in os.listdir('static'): shutil.copy(os.path.join('static',f),f'{out}/{f}')
 print(out, len(html))

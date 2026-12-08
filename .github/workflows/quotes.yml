@@ -1,0 +1,50 @@
+name: Live quotes
+
+# Near-live prices for the site during US trading sessions (pre-market 4:00 ET to after-hours 20:00 ET).
+# GitHub runs scheduled jobs on a best-effort basis, so updates arrive roughly every 10-15 minutes.
+on:
+  schedule:
+    - cron: '*/10 8-23 * * 1-5'
+    - cron: '*/10 0-1 * * 2-6'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Fetch even outside trading hours'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  quotes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Fetch quotes
+        id: q
+        working-directory: scripts
+        run: |
+          python fetch_quotes.py universe.json quotes.json ${{ inputs.force && '--force' || '' }}
+          if [ -f quotes.json ]; then echo "have=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Publish quotes.json to gh-pages (keeps history to one quotes commit)
+        if: steps.q.outputs.have == '1'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone -q --depth 2 --branch gh-pages "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pages
+          cd pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp ../scripts/quotes.json quotes.json
+          if git log -1 --pretty=%s | grep -q '^Quotes'; then git reset -q --soft HEAD~1; fi
+          git add quotes.json
+          git commit -q -m "Quotes $(date -u +%H:%M)" || exit 0
+          git push -q -f origin gh-pages

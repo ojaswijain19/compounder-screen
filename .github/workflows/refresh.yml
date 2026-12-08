@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: refresh
+  group: gh-pages
   cancel-in-progress: false
 
 jobs:
@@ -64,6 +64,9 @@ jobs:
         run: python fill_profiles_sec.py
       - name: Fetch prices
         run: python fetch_px.py
+      - name: Latest quotes
+        continue-on-error: true
+        run: python fetch_quotes.py universe.json quotes.json --force
       - name: Compute scores
         env:
           PUBLIC: '1'
