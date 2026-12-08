@@ -615,6 +615,10 @@ td .sicon{margin-right:6px;vertical-align:-4px}
 .stbl tr.warnrow td{background:var(--negative-soft)}
 .pfin{width:96px;font:15px var(--f-mono);color:var(--ink);background:var(--paper);border:1px solid var(--accent);border-radius:4px;padding:6px 8px;text-align:right}
 @media (max-width:719px){#pfView table td.l,#pfView table th.l{position:sticky;left:0;background:var(--paper);z-index:1;min-width:92px}#pfView table td.l .nm{max-width:90px}}
+.alg{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.alg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.alc{border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.alc b{font-size:15px} .alc p{margin:0;font-size:13.5px;color:var(--ink-muted)} .alc .btn{align-self:flex-start;text-decoration:none;white-space:nowrap} .alc .row2{display:flex;flex-wrap:wrap;gap:8px}
 .back{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:14px;text-decoration:none;margin-bottom:12px}
 .sp-head{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);padding-bottom:18px;border-bottom:2px solid var(--ink)}
 @media (min-width:820px){.sp-head{grid-template-columns:minmax(0,1fr) auto;align-items:end}}
@@ -1214,7 +1218,7 @@ function renderFilings(r,fl){
 /* ---------- MY PORTFOLIO (saved in this browser) ---------- */
 const PFKEY='compounder-portfolio-v1';
 function pfLoad(){ try{ const s=JSON.parse(localStorage.getItem(PFKEY)); if(s&&Array.isArray(s.h))return s; }catch(e){} return {h:[]}; }
-function pfSave(p){ try{ localStorage.setItem(PFKEY,JSON.stringify(p)); }catch(e){} syncSoon(); }
+function pfSave(p){ try{ localStorage.setItem(PFKEY,JSON.stringify(p)); }catch(e){} syncSoon(); if(typeof linkSync==='function')linkSync(); }
 let PF=pfLoad(), pfImport=null;
 const normT=s=>String(s||'').trim().toUpperCase().replace(/\.US$/,'').replace(/^NASDAQ:|^NYSE:/,'').replace(/\./g,'-').replace(/\s+/g,'');
 const num=v=>{ if(typeof v==='number')return v; const n=parseFloat(String(v??'').replace(/[$,₹\s]/g,'')); return isFinite(n)?n:null; };
@@ -1285,7 +1289,7 @@ function viewPortfolio(){
       <div class="panel"><h3>Quality check</h3><p class="cap">How your holdings score under the ${esc(S.preset||'current')} recipe.</p><div id="pfQual"></div></div>
     </div>
     <div class="panel" style="margin-top:26px"><h3>Official filings for your holdings</h3><p class="cap">Last 14 days on SEC EDGAR, newest first.</p><div id="pfFil"><p class="dim">Loading…</p></div></div>
-    <div class="callout"><b>Daily alerts are coming.</b> A pre-market note and an after-close recap for these holdings, by Telegram or email. Sign in to keep this portfolio in your account.</div>`}
+    <section class="tdbox" id="alertsBox"></section>`}
   </div>`;
   // wiring
   const add=()=>{ const t=normT($('#pfT').value), q=num($('#pfQ').value), c=num($('#pfC').value)||0; if(!t||!q){ $('#pfQ').setCustomValidity(!q?'Enter the number of shares':''); $('#pfQ').reportValidity(); return; }
@@ -1297,7 +1301,7 @@ function viewPortfolio(){
   const fg=$('#fxGo'); if(fg)fg.onclick=()=>{ const rt=num($('#fxIn').value); if(!(rt>1)){ $('#fxIn').setCustomValidity('Enter rupees per dollar, e.g. 88.5'); $('#fxIn').reportValidity(); return; } PF.h.forEach(h=>{ if(h.c)h.c=h.c/rt; }); pfSave(PF); viewPortfolio(); toast('Costs converted from ₹ at '+rt); };
   document.querySelectorAll('[data-eq],[data-ec]').forEach(inp=>inp.addEventListener('change',()=>{ const t=inp.dataset.eq||inp.dataset.ec, h=PF.h.find(x=>x.t===t), v=num(inp.value); if(!h)return; if(inp.dataset.eq){ if(v>0)h.q=v; } else h.c=v>0?v:0; pfSave(PF); toast(t+' updated'); }));
   $('#pfFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(f)pfReadFile(f); e.target.value=''; });
-  renderImport();
+  renderImport(); renderAlertsBox();
   if(ex)return;
   // sector exposure
   const sec={}; H.forEach(x=>{ if(!x.w)return; const k=(x.r&&x.r.s)||'Not covered'; sec[k]=(sec[k]||0)+x.w; });
@@ -2415,6 +2419,30 @@ async function pollLive(){
 }
 setInterval(()=>{ if(document.visibilityState==='visible'&&SESSION.st!=='closed')pollLive(); },30000);
 
+
+/* ---------- alerts bot + calendar link ---------- */
+const LKEY='compounder-link-v1';
+const getLink=()=>{ try{ return JSON.parse(localStorage.getItem(LKEY))||null; }catch(e){ return null; } };
+async function linkPortfolio(){
+  if(!CFG.live)return null; const L=getLink();
+  const r=await fetch(CFG.live.replace(/\/$/,'')+'/link',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({h:PF.h,id:L&&L.id,key:L&&L.key})});
+  if(!r.ok)return null; const d=await r.json(); try{ localStorage.setItem(LKEY,JSON.stringify(d)); }catch(e){} return d;
+}
+let linkT; function linkSync(){ if(!getLink()||!CFG.live)return; clearTimeout(linkT); linkT=setTimeout(()=>linkPortfolio().catch(()=>{}),1500); }
+function renderAlertsBox(){
+  const el=$('#alertsBox'); if(!el)return;
+  if(!CFG.live){ el.innerHTML=`<header class="tdh"><h3>Alerts &amp; calendar</h3></header><p class="dim" style="margin:0">Telegram alerts and a calendar of your holdings' earnings dates are being switched on. This box will light up once they're live.</p>`; return; }
+  const L=getLink(), host=CFG.live.replace(/^https?:\/\//,'').replace(/\/$/,'');
+  const cal=L?`webcal://${host}/cal/${L.id}.ics`:null, gcal=L?`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(`webcal://${host}/cal/${L.id}.ics`)}`:null;
+  el.innerHTML=`<header class="tdh"><h3>Alerts &amp; calendar</h3><span>Free · uses your holdings above</span></header>
+    <div class="alg"><div class="alc"><b>Telegram alerts</b><p>Pings when a holding moves more than 5%, the moment it files results or other SEC reports, plus a pre-market brief (about 7:30 pm IST) and an after-close recap (about 2:45 am IST). Add or change holdings by chatting with the bot.</p>${CFG.bot?`<button class="btn solid" id="tgGo" type="button">${L&&L.linked?'Open the bot':'Get alerts on Telegram'}</button>`:'<p class="dim">The Telegram bot is being set up.</p>'}</div>
+    <div class="alc"><b>Earnings calendar</b><p>Earnings dates, results releases and US market holidays for your holdings, in your iPhone or Google calendar. It updates itself when your holdings change.</p>${L?`<div class="row2"><a class="btn solid" href="${cal}">Add to iPhone calendar</a><a class="btn" href="${gcal}" target="_blank" rel="noopener">Add to Google Calendar</a></div>`:`<button class="btn solid" id="calGo" type="button">Create my calendar</button>`}</div></div>
+    <p class="xp">Your holdings are stored with the alert service so it can watch them; they are not shared. Prices from Yahoo Finance, filings from SEC EDGAR, earnings dates from Nasdaq (some estimated).</p>`;
+  const tgb=$('#tgGo'); if(tgb)tgb.onclick=async()=>{ tgb.disabled=true; const d=await linkPortfolio().catch(()=>null); tgb.disabled=false; if(d&&d.tg)location.href=d.tg; else toast('Could not reach the alert service. Try again.'); };
+  const cb=$('#calGo'); if(cb)cb.onclick=async()=>{ cb.disabled=true; const d=await linkPortfolio().catch(()=>null); if(d){ renderAlertsBox(); toast('Calendar ready'); } else { cb.disabled=false; toast('Could not reach the alert service. Try again.'); } };
+}
+async function loadLiveCfg(){ try{ const r=await fetch('live.json?'+Date.now(),{cache:'no-store'}); if(r.ok){ const c=await r.json(); if(c.live&&!CFG.live)CFG.live=c.live; if(c.bot)CFG.bot=c.bot; } }catch(e){} }
+
 /* ---------- boot ---------- */
 function load(){ try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.w)return {...JSON.parse(JSON.stringify(DEFAULTS)),...s};}catch(e){} return JSON.parse(JSON.stringify(DEFAULTS)); }
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} syncSoon(); }
@@ -2427,7 +2455,7 @@ function boot(d){
   initAuth();
   renderMkt();
   const start=()=>{ window.addEventListener('hashchange',route); route(); renderMkt(); if(document.body.dataset.v==='today')setTimeout(()=>onboard(false),400); };
-  Promise.race([loadQuotes(),new Promise(r=>setTimeout(r,1500))]).then(start);
+  Promise.race([Promise.all([loadQuotes(),loadLiveCfg()]),new Promise(r=>setTimeout(r,1500))]).then(start);
 }
 const EMBED=/*DATA*/null;
 if(EMBED)boot(EMBED); else fetch(CFG.data).then(r=>{if(!r.ok)throw new Error(r.status); return r.json();}).then(boot).catch(()=>{ $('#app').innerHTML='<p class="empty">The stock data could not be loaded. Reload the page to try again.</p>'; });

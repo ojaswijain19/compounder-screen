@@ -1,28 +1,78 @@
-name: Deploy live-price service
+name: Deploy live service (prices, alerts bot, calendar)
 
-# Deploys worker/worker.js to Cloudflare Workers (free plan). Needs two repository secrets:
-#   CLOUDFLARE_API_TOKEN  (token made from the "Edit Cloudflare Workers" template)
+# Deploys worker/ to Cloudflare Workers (free plan) and connects the Telegram bot.
+# Repository secrets needed:
+#   CLOUDFLARE_API_TOKEN   token from the "Edit Cloudflare Workers" template
 #   CLOUDFLARE_ACCOUNT_ID
+#   TELEGRAM_BOT_TOKEN     from @BotFather (optional: without it, only live prices and calendars run)
+#   SEC_UA                 already set (contact for SEC requests)
 on:
   push:
     branches: [main]
-    paths: ['worker/**']
+    paths: ['worker/**', '.github/workflows/live-worker.yml']
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-worker
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      SEC_UA: ${{ secrets.SEC_UA }}
     steps:
       - uses: actions/checkout@v4
-      - name: Check secrets
+      - name: Check Cloudflare secrets
         id: chk
-        env:
-          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: if [ -n "$T" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "Cloudflare secrets not set yet; skipping."; fi
-      - name: Deploy
+        run: if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Cloudflare secrets not set yet; nothing deployed."; fi
+      - uses: actions/setup-node@v4
         if: steps.chk.outputs.ok == '1'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: worker
+        with: { node-version: 20 }
+      - name: Storage (KV namespace)
+        if: steps.chk.outputs.ok == '1'
+        working-directory: worker
+        run: |
+          npm i -g wrangler@3 >/dev/null 2>&1
+          ID=$(wrangler kv namespace list 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(next((x['id'] for x in d if x['title'] in ('compounder-db','compounder-live-compounder-db')),''))" || true)
+          if [ -z "$ID" ]; then
+            wrangler kv namespace create compounder-db | tee kv.out
+            ID=$(grep -oE '[0-9a-f]{32}' kv.out | head -1)
+          fi
+          echo "KV id: $ID"
+          sed -i "s/KV_ID_PLACEHOLDER/$ID/" wrangler.toml
+      - name: Deploy worker
+        if: steps.chk.outputs.ok == '1'
+        id: dep
+        working-directory: worker
+        run: |
+          wrangler deploy | tee deploy.out
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.out | head -1)
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          [ -n "$SEC_UA" ] && printf '%s' "$SEC_UA" | wrangler secret put SEC_UA >/dev/null
+          if [ -n "$TG_TOKEN" ]; then
+            HOOK=$(printf '%s' "$TG_TOKEN" | sha256sum | cut -c1-40)
+            BOT=$(curl -s "https://api.telegram.org/bot${TG_TOKEN}/getMe" | python3 -c "import json,sys; print(json.load(sys.stdin)['result']['username'])")
+            printf '%s' "$TG_TOKEN" | wrangler secret put TG_TOKEN >/dev/null
+            printf '%s' "$HOOK" | wrangler secret put TG_HOOK >/dev/null
+            printf '%s' "$BOT" | wrangler secret put TG_BOT >/dev/null
+            curl -s "https://api.telegram.org/bot${TG_TOKEN}/setWebhook" -d "url=${URL}/tg/${HOOK}" -d "secret_token=${HOOK}" -d 'allowed_updates=["message"]' | python3 -c "import json,sys; print('webhook', json.load(sys.stdin).get('ok'))"
+            curl -s "https://api.telegram.org/bot${TG_TOKEN}/setMyCommands" -H 'content-type: application/json' -d '{"commands":[{"command":"portfolio","description":"Value, today and P&L"},{"command":"add","description":"Add a holding: /add NVDA 10 131.5"},{"command":"remove","description":"Remove a holding"},{"command":"calendar","description":"Earnings calendar link"},{"command":"moves","description":"Move alert threshold, e.g. /moves 5"},{"command":"digest","description":"Daily summary now"},{"command":"alerts","description":"on / off"}]}' >/dev/null
+            echo "bot=$BOT" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Tell the website where the service lives (live.json on gh-pages)
+        if: steps.chk.outputs.ok == '1' && steps.dep.outputs.url != ''
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone -q --depth 1 --branch gh-pages "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pages
+          cd pages
+          printf '{"live":"%s/","bot":"%s"}' "${{ steps.dep.outputs.url }}" "${{ steps.dep.outputs.bot }}" > live.json
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live.json; git commit -q -m "Live service config" || exit 0; git push -q origin gh-pages

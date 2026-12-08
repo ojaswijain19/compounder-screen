@@ -64,6 +64,9 @@ jobs:
         run: python fill_profiles_sec.py
       - name: Fetch prices
         run: python fetch_px.py
+      - name: Upcoming earnings and events
+        continue-on-error: true
+        run: python fetch_events.py
       - name: Latest quotes
         continue-on-error: true
         run: python fetch_quotes.py universe.json quotes.json --force
@@ -85,6 +88,7 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           touch .nojekyll
+          curl -sf "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/live.json" -o live.json || true
           git init -q -b gh-pages
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
