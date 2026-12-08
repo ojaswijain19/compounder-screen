@@ -471,6 +471,36 @@ thead th{top:46px}
 .ntm b{color:var(--ink)} .ntm .rm{margin-left:auto}
 .ntl p{margin:6px 0 0;font-size:14.5px;white-space:pre-wrap}
 .a2hs{margin-top:0}
+
+@media (max-width:719px){
+ .masthead{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:4px;padding-bottom:10px}
+ .masthead>.eyebrow{grid-column:1/-1;grid-row:1;font-size:10.5px}
+ .masthead h1{grid-column:1;grid-row:2;font-size:26px}
+ .acct{grid-column:2;grid-row:2;margin:0!important;position:static}
+ .acct .btn{padding:6px 10px;font-size:12.5px}
+ .masthead #subhead,.masthead .meta{grid-column:1/-1}
+ .masthead .meta{font-size:11.5px;gap:2px 12px}
+ body:not([data-v="today"]):not([data-v="screen"]) .masthead .meta{display:none}
+ nav.tabs a{padding:10px 9px;font-size:14px}
+ .pf-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .pf-actions .field,.pf-actions .field.wide{width:auto}
+ .pf-actions label.btn{grid-column:1/-1;text-align:center}
+ .pf-actions #pfAdd{grid-column:1/-1}
+ .stbl td.l{min-width:150px;max-width:170px;position:sticky;left:0;background:var(--paper);z-index:1}
+ .stbl th.l{position:sticky;left:0;top:auto;background:var(--paper);z-index:2}
+ .stbl tr.grp td{position:static}
+}
+.wf{display:grid;gap:4px;margin-top:6px}
+.wfr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid var(--rule)}
+.wfr.ind .wfn{padding-left:14px;color:var(--ink-muted)}
+.wfr.sub .wfn,.wfr.end .wfn,.wfr.rev .wfn{font-weight:700}
+.wfn{font-size:14px}
+.wfv{font-family:var(--f-mono);font-size:13.5px;text-align:right;white-space:nowrap}
+.wfv em{display:block;font-style:normal;font-size:11.5px;color:var(--ink-muted)}
+.wfb{grid-column:1/-1;height:8px;background:var(--paper-sunken);border-radius:4px;overflow:hidden}
+.wfb i{display:block;height:100%;border-radius:4px;background:var(--ink-faint);transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i)*60ms)}
+.in .wfb i{transform:scaleX(1)}
+.wfr.cost .wfb i{background:var(--negative)} .wfr.ret .wfb i{background:var(--s1)} .wfr.sub .wfb i,.wfr.gain .wfb i{background:var(--positive);opacity:.75} .wfr.end .wfb i{background:var(--positive)}
 .back{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:14px;text-decoration:none;margin-bottom:12px}
 .sp-head{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);padding-bottom:18px;border-bottom:2px solid var(--ink)}
 @media (min-width:820px){.sp-head{grid-template-columns:minmax(0,1fr) auto;align-items:end}}
@@ -573,7 +603,7 @@ thead th{top:46px}
   <nav class="tabs" aria-label="Views">
     <a href="#today" data-v="today">Today</a>
     <a href="#screen" data-v="screen">Screen</a>
-    <a href="#portfolio" data-v="portfolio">My portfolio</a>
+    <a href="#portfolio" data-v="portfolio">Portfolio</a>
     <a href="#market" data-v="market">Market</a>
     <a href="#compare" data-v="compare">Compare<span class="cnt" id="cmpCount" hidden></span></a>
   </nav>
@@ -910,6 +940,9 @@ function lineChart(el,{series,fmt,H=200,ref,refLabel,xfmt}){
 /* ---------- STOCK PAGE ---------- */
 function flagsFor(r){
   const g=[], b=[];
+  if(r.vbad)b.push('Data check: the share price and the latest filings don\u2019t reconcile (they would imply an earnings or cash-flow yield above 40–50%). Valuation metrics are hidden until the next data refresh confirms them.');
+  if(r.float)b.push('Health insurer: operating cash flow includes premiums held for future claims (float), so free-cash-flow metrics are not shown.');
+  if(r.fcfx)b.push('Capital spending isn\u2019t tagged in this company\u2019s recent SEC data, so free cash flow is shown as unavailable rather than overstated.');
   if(r.peak)b.push(`Cycle-peak risk: ${r.peakwhy}. Ratios may be flattered by peak earnings.`);
   if(isN(r.shch3)){ if(r.shch3<-0.01)g.push(`Share count down ${pct(-r.shch3)} a year over 3 years (buybacks).`); else if(r.shch3>0.03)b.push(`Share count up ${pct(r.shch3)} a year over 3 years (dilution).`); }
   if(isN(r.sbc)&&r.sbc>0.15)b.push(`Stock comp is ${pct(r.sbc,0)} of revenue.`);
@@ -952,14 +985,33 @@ function renderFlow(r,pl){
   if(!pl[flowMode])flowMode=pl.ttm?'ttm':'q';
   box.hidden=false;
   const per=pl[flowMode], qd=pl.q?fmtDate(pl.q.e):'';
-  box.innerHTML=`<div class="flowhead"><div><h3>Where the money goes</h3><p class="cap" style="margin:4px 0 0">${flowMode==='ttm'?'Last 12 months to '+fmtDate(per.e):'Quarter ended '+fmtDate(per.e)}. From revenue to net income, as reported. Hover any flow for its share of revenue.</p><p class="xp">Read it left to right: every dollar of sales first pays for making the product (cost of revenue), then for running the company (R&amp;D, sales, admin), then interest and tax. What reaches the right-hand edge is profit that belongs to shareholders.</p></div>
+  box.innerHTML=`<div class="flowhead"><div><h3>Where the money goes</h3><p class="cap" style="margin:4px 0 0">${flowMode==='ttm'?'Last 12 months to '+fmtDate(per.e):'Quarter ended '+fmtDate(per.e)}. From revenue to net income, as reported.${matchMedia('(max-width:600px)').matches?'':' Hover any flow for its share of revenue.'}</p><p class="xp">Read it left to right: every dollar of sales first pays for making the product (cost of revenue), then for running the company (R&amp;D, sales, admin), then interest and tax. What reaches the right-hand edge is profit that belongs to shareholders.</p></div>
     <div class="seg" role="group" aria-label="Period">${pl.ttm?`<button type="button" data-m="ttm" aria-pressed="${flowMode==='ttm'}">Last 12 months</button>`:''}${pl.q?`<button type="button" data-m="q" aria-pressed="${flowMode==='q'}">Latest quarter</button>`:''}</div></div>
     <p class="swipe">Swipe sideways to follow the money →</p><div class="flowscroll"><div id="flowchart"></div></div><div id="mstrip"></div>`;
   box.querySelector('.seg').addEventListener('click',e=>{ const b=e.target.closest('[data-m]'); if(!b)return; flowMode=b.dataset.m; renderFlow(r,pl); });
-  sankey($('#flowchart'),per.c,per.p);
+  if(matchMedia('(max-width:600px)').matches){ waterfall($('#flowchart'),per.c,per.p); const sw=box.querySelector('.swipe'); if(sw)sw.remove(); } else sankey($('#flowchart'),per.c,per.p);
   const c=per.c,p=per.p||{}, m=(a,b)=>isN(a)&&isN(b)&&b?a/b:null;
   const cells=[['Gross margin',m(c.gp,c.rev),m(p.gp,p.rev)],['Operating margin',m(c.opi,c.rev),m(p.opi,p.rev)],['Net margin',m(c.ni,c.rev),m(p.ni,p.rev)]];
   $('#mstrip').innerHTML=`<div class="mstrip">${cells.map(([n,v,pv])=>`<div><span>${n}</span><b>${isN(v)?pct(v):'—'}</b>${isN(v)&&isN(pv)?`<span style="font-weight:500">${(v-pv)>=0?'<span class="pos">+':'<span class="neg">−'}${Math.abs((v-pv)*100).toFixed(1)} pts</span> vs a year ago</span>`:''}</div>`).join('')}</div>`;
+}
+
+function waterfall(el,c,p){
+  p=p||{}; const rev=c.rev; if(!rev){ el.innerHTML=''; return; }
+  const yy=(a,b)=>isN(a)&&isN(b)&&b>0?a/b-1:null, L=[];
+  const add=(n,v,k,pv,ind)=>{ if(isN(v)&&v!==0)L.push({n,v,k,pv,ind}); };
+  add('Revenue',rev,'rev',p.rev);
+  if(isN(c.gp)){ add('Cost of revenue',-c.cor,'cost',p.cor?-p.cor:null,1); add('Gross profit',c.gp,'sub',p.gp); }
+  const rd=isN(c.rd)?c.rd:0, sga=isN(c.sga)?c.sga:0, opex=c.opex||0;
+  if(rd+sga<=opex*1.02&&(rd||sga)){ add('Research & development',-rd,'cost',p.rd?-p.rd:null,1); add('Sales, general & admin',-sga,'cost',p.sga?-p.sga:null,1); if(opex-rd-sga>opex*0.02)add('Other operating costs',-(opex-rd-sga),'cost',null,1); }
+  else add('Operating expenses',-opex,'cost',p.opex?-p.opex:null,1);
+  add('Operating income',c.opi,'sub',p.opi);
+  const nonop=isN(c.pre)?c.pre-c.opi:null; if(isN(nonop))add(nonop>=0?'Interest & other income':'Interest & other costs',nonop,nonop>=0?'gain':'cost',null,1);
+  const tax=isN(c.tax)?c.tax:(isN(c.pre)?c.pre-c.ni:null); if(isN(tax))add('Income tax',-tax,'cost',p.tax?-p.tax:null,1);
+  const other=isN(c.pre)&&isN(tax)?c.pre-tax-c.ni:0; if(Math.abs(other)>rev*0.003)add('Minority & other',-other,'cost',null,1);
+  add('Net income',c.ni,'end',p.ni);
+  el.innerHTML=`<div class="wf">${L.map((x,i)=>{ const w=Math.min(100,Math.abs(x.v)/rev*100), g=yy(Math.abs(x.v),isN(x.pv)?Math.abs(x.pv):null);
+    return `<div class="wfr ${x.k}${x.ind?' ind':''}" style="--i:${i}"><span class="wfn">${esc(x.n)}</span><span class="wfv">${x.v<0?'−':''}${money(Math.abs(x.v)).replace('−','')}<em>${(Math.abs(x.v)/rev*100).toFixed(0)}%${isN(g)&&x.k!=='cost'?` · ${g>=0?'▲':'▼'}${Math.abs(g*100).toFixed(0)}%`:''}</em></span><span class="wfb"><i style="width:${w.toFixed(1)}%"></i></span></div>`; }).join('')}</div>`;
+  reveal(el.querySelector('.wf'));
 }
 function sankey(el,c,p){
   p=p||{};
@@ -1277,11 +1329,21 @@ function renderCash(r,ys){
   const y=ys[ys.length-1];
   box.hidden=false;
   box.innerHTML=`<header><div><span class="kick">Follow the cash</span><h3>Where the cash goes, ${yl(y.e)}</h3><p class="why">Profit is an accounting number; cash is what the company can actually spend. This shows what happened to the cash the business generated in its latest fiscal year.</p></div></header><div class="flowscroll"><div id="cashflow"></div></div>${stTable(ys,R)}<p class="takeaway" id="cashTake"></p>`;
-  cashSankey($('#cashflow'),y);
+  if(matchMedia('(max-width:600px)').matches)cashList($('#cashflow'),y); else cashSankey($('#cashflow'),y);
   const tot5=k=>ys.reduce((s,v)=>s+(v[k]||0),0), f5=tot5('fcf'), back=tot5('buy')+tot5('div');
   let tk=''; if(f5>0){ tk=`Over ${ys.length} years the company generated ${money(f5)} of free cash flow and returned ${money(back)} (${(back/f5*100).toFixed(0)}%) through buybacks and dividends.`; const cx=div(y.cpx,y.ocf); if(isN(cx)&&cx>0.5)tk+=` Capex took ${pct(cx,0)} of operating cash in ${yl(y.e)}: it is reinvesting heavily, so watch whether that spending earns its keep.`; }
   else tk='Free cash flow has been negative over this period: the business is consuming cash, funded by its balance sheet, new shares or debt.';
   $('#cashTake').innerHTML=tk;
+}
+
+function cashList(el,y){
+  const ocf=y.ocf; if(!(ocf>0)){ el.innerHTML=`<p class="empty">Operating cash flow was ${money(ocf)} in ${yl(y.e)}, so there was no cash generated to follow.</p>`; return; }
+  const L=[['Operating cash flow',ocf,'end']];
+  [['Capex (reinvestment)',y.cpx],['Acquisitions',y.acq],['Buybacks',y.buy],['Dividends',y.div],['Net debt repaid',Math.max(0,(y.drep||0)-(y.diss||0))]].forEach(([n,v])=>{ if(v>0)L.push([n,-v,n==='Buybacks'||n==='Dividends'?'ret':'cost']); });
+  const nb=Math.max(0,(y.diss||0)-(y.drep||0)); if(nb>0)L.push(['New net borrowing',nb,'gain']);
+  const left=L.reduce((s,x)=>s+x[1],0); L.push([left>=0?'Kept or other uses':'Drawn from cash & other',left,left>=0?'sub':'cost']);
+  el.innerHTML=`<div class="wf">${L.map(([n,v,k],i)=>`<div class="wfr ${k}${i&&i<L.length-1?' ind':''}" style="--i:${i}"><span class="wfn">${esc(n)}</span><span class="wfv">${v<0?'−':''}${money(Math.abs(v)).replace('−','')}<em>${(Math.abs(v)/ocf*100).toFixed(0)}% of operating cash</em></span><span class="wfb"><i style="width:${Math.min(100,Math.abs(v)/ocf*100).toFixed(1)}%"></i></span></div>`).join('')}</div>`;
+  reveal(el.querySelector('.wf'));
 }
 function cashSankey(el,y){
   const ocf=y.ocf; if(!(ocf>0)){ el.innerHTML=`<p class="empty">Operating cash flow was ${money(ocf)} in ${yl(y.e)}, so there was no cash generated to follow.</p>`; return; }
@@ -1377,6 +1439,7 @@ function miniLine(vals){ const W=200,H=70, pts=vals.map((x,i)=>[i,x]).filter(p=>
   const lo=Math.min(...pts.map(p=>p[1])), hi=Math.max(...pts.map(p=>p[1])), X=i=>6+i/(vals.length-1)*(W-12), Y=v=>H-8-((v-lo)/((hi-lo)||1))*(H-16);
   const d=pts.map((p,j)=>(j?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' '), lp=pts[pts.length-1];
   return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="gl" d="${d}" pathLength="1" fill="none" stroke="var(--s1)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle class="gd" cx="${X(lp[0]).toFixed(1)}" cy="${Y(lp[1]).toFixed(1)}" r="4.5" fill="var(--s1)" stroke="var(--paper)" stroke-width="2"/></svg>`; }
+function shAdj(y,dd){ const is=(dd&&dd.is)||[]; return y.map(z=>{ const m=is.find(s=>Math.abs(new Date(s.e)-new Date(z.e))<20*864e5); return is.length?(m&&isN(m.sh)?m.sh:null):z.sh; }); }
 function renderTraj(r,dd){
   const el=$('#traj'); if(!el)return;
   const y=((dd||{}).y||[]).slice(-6); if(y.length<2){ el.hidden=true; return; }
@@ -1391,7 +1454,7 @@ function renderTraj(r,dd){
   if(isN(r.ret5)){ const v=r.ret5, p=v>0.2?pill('Exceptional','pos'):v>0.12?pill('Good','pos'):v>0.06?pill('Average'):pill('Weak','neg');
     C.push([r.bank?'Return on equity':'Return on capital',`${(v*100).toFixed(0)}%`,p,miniBars(y.map(z=>z[rk])),'5-year average'+(isN(r.ret)?` · latest ${(r.ret*100).toFixed(0)}%`:'')]); }
   if(isN(r.shch3)){ const v=r.shch3, p=v<-0.005?pill('Buybacks','pos'):v>0.02?pill('Dilution','neg'):pill('Flat');
-    C.push(['Share count',`${v>0?'+':v<0?'−':''}${Math.abs(v*100).toFixed(1)}%<small>/yr</small>`,p,miniLine(y.map(z=>z.sh)),v<0?'Falling: each share owns more of the company':'Rising: each share owns less of the company']); }
+    C.push(['Share count',`${v>0?'+':v<0?'−':''}${Math.abs(v*100).toFixed(1)}%<small>/yr</small>`,p,miniLine(shAdj(y,dd)),v<0?'Falling: each share owns more of the company':'Rising: each share owns less of the company']); }
   if(isN(r.psh)&&isN(r.ps)){ const v=r.psh, p=v<=0.25?pill('Cheap vs own history','pos'):v>=0.75?pill('Rich vs own history','neg'):pill('Mid-range');
     C.push(['Valuation',`${r.ps.toFixed(1)}×<small> sales</small>`,p,`<div class="gauge"><span class="gt"></span><i class="gm" style="--p:${(v*100).toFixed(0)}%"></i><span class="gl0">5-yr low</span><span class="gl1">5-yr high</span></div>`,`5-year median ${isN(r.psmed)?r.psmed.toFixed(1)+'×':'—'} · ${v<=0.02?'the cheapest in 5 years':v>=0.98?'the most expensive in 5 years':`cheaper than ${(100-v*100).toFixed(0)}% of the past 5 years`}`,true]); }
   if(!C.length){ el.hidden=true; return; }
@@ -1566,6 +1629,8 @@ function verdictPoints(r,dd){
   if(!r.bank&&isN(r.netdebt)&&r.netdebt<0)P.push([4+(isN(r.mc)?Math.min(4,-r.netdebt/r.mc*40):0),`Holds ${money(-r.netdebt)} more cash than debt.`]);
   if(isN(r.shch3)&&r.shch3<-0.01)P.push([3+(-r.shch3)*100,`Buybacks are shrinking the share count ${(-r.shch3*100).toFixed(1)}% a year.`]);
   if(isN(r.psh)&&r.psh<=0.3)P.push([5+(0.3-r.psh)*20,`Valuation sits in the cheapest ${Math.max(5,Math.round(r.psh*100))}% of its own 5-year range.`]);
+  if(r.vbad)N.push([20,'Data check: price and filings don\u2019t reconcile, so valuation is hidden. Verify the numbers in the filings before relying on this page.']);
+  if(r.fcfx)N.push([2,'Free cash flow can\u2019t be measured from SEC data: capital spending isn\u2019t tagged.']);
   if(r.peak)N.push([12,`Cyclical business that may be near a peak: ${r.peakwhy}.`]);
   if(isN(r.rg)&&r.rg<0)N.push([8+(-r.rg)*30,`Revenue fell ${pc(-r.rg)} over the last 12 months.`]);
   else if(isN(c)&&isN(r.rg)&&r.rg<c-0.07)N.push([5+(c-r.rg)*15,`Growth is slowing: ${pc(r.rg)} over the last 12 months vs ${pc(c)} a year over ${yrs} years.`]);
@@ -1654,6 +1719,7 @@ function viewStock(t){
   </div>`;
   const born=Date.now(); toTop(); requestAnimationFrame(toTop);
   document.querySelector('.stocknav').addEventListener('click',e=>{ const a=e.target.closest('[data-go]'); if(!a)return; e.preventDefault(); if(Date.now()-born<800)return; const el=document.getElementById(a.dataset.go); if(el&&!el.hidden)el.scrollIntoView({behavior:'smooth',block:'start'}); });
+  if(S.noexp===undefined&&matchMedia('(max-width:640px)').matches)S.noexp=true;
   $('#expTog').checked=!S.noexp; document.body.classList.toggle('noexp',!!S.noexp);
   $('#expTog').addEventListener('change',e=>{ S.noexp=!e.target.checked; document.body.classList.toggle('noexp',S.noexp); save(); });
   $('#wlBtn').addEventListener('click',e=>{ const on=!WL.includes(r.t); if(on)WL.push(r.t); else WL=WL.filter(x=>x!==r.t); saveMine(); e.target.setAttribute('aria-pressed',on); e.target.textContent=on?'★ On watchlist':'☆ Add to watchlist'; pop(e.target); toast(on?`${r.t} added to your watchlist`:`${r.t} removed from your watchlist`); });
@@ -1683,7 +1749,7 @@ function renderStockCharts(r,d){
   const qwrap=$('#c-qr'); if(q.length){ const yo=q.filter(v=>isN(v.yoy)).slice(-4); if(yo.length) qwrap.insertAdjacentHTML('beforeend',`<div class="legend">${yo.map(v=>`<span>${qLab(v.e)} ${sgn(v.yoy,0)} y/y</span>`).join('')}</div>`); }
   const rk=r.bank?'roe':'roic';
   barChart($('#c-ro'),{cats,series:[{name:r.bank?'ROE':'ROIC',color:s1,vals:y.map(v=>v[rk])}],fmt:v=>(v*100).toFixed(0)+'%',labels:true});
-  lineChart($('#c-sh'),{series:[{name:'Diluted shares',color:s1,pts:y.filter(v=>isN(v.sh)).map(v=>[v.e,v.sh])}],fmt:v=>v>=1e9?(v/1e9).toFixed(2)+'B':(v/1e6).toFixed(v<1e8?1:0)+'M',xfmt:fyLab});
+  const shv=shAdj(y,d); lineChart($('#c-sh'),{series:[{name:'Diluted shares',color:s1,pts:y.map((v,i)=>[v.e,shv[i]]).filter(p=>isN(p[1]))}],fmt:v=>v>=1e9?(v/1e9).toFixed(2)+'B':(v/1e6).toFixed(v<1e8?1:0)+'M',xfmt:fyLab});
   if(d.ps&&d.ps.length)lineChart($('#c-ps'),{series:[{name:'P/S',color:s1,pts:d.ps}],fmt:v=>v.toFixed(1)+'×',ref:r.psmed,refLabel:'median',xfmt:qLab}); else $('#c-ps').innerHTML='<p class="dim">Not available for this stock (non-USD reporter, financial, or too little history).</p>';
 }
 

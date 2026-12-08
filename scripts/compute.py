@@ -93,12 +93,12 @@ def latest_inst_date(F,keys,unit):
                 if not e.get('start') and (best is None or e['end']>best): best=e['end']
     return best
 G='us-gaap:'; I='ifrs-full:'
-REV=[G+x for x in ["RevenueFromContractWithCustomerExcludingAssessedTax","Revenues","SalesRevenueNet","RevenueFromContractWithCustomerIncludingAssessedTax","RevenuesNetOfInterestExpense"]]+[I+"Revenue",I+"RevenueFromContractsWithCustomers"]
+REV=[G+x for x in ["RevenueFromContractWithCustomerExcludingAssessedTax","Revenues","SalesRevenueNet","RevenueFromContractWithCustomerIncludingAssessedTax","RevenuesNetOfInterestExpense","RegulatedAndUnregulatedOperatingRevenue","RegulatedOperatingRevenue"]]+[I+"Revenue",I+"RevenueFromContractsWithCustomers"]
 OPI=[G+"OperatingIncomeLoss",I+"ProfitLossFromOperatingActivities"]
 NI=[G+"NetIncomeLoss",G+"NetIncomeLossAvailableToCommonStockholdersBasic",G+"ProfitLoss",I+"ProfitLossAttributableToOwnersOfParent",I+"ProfitLoss"]
 GP=[G+"GrossProfit",I+"GrossProfit"]
 OCF=[G+"NetCashProvidedByUsedInOperatingActivities",G+"NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",I+"CashFlowsFromUsedInOperatingActivities"]
-CPX=[G+"PaymentsToAcquirePropertyPlantAndEquipment",G+"PaymentsToAcquireProductiveAssets",G+"PaymentsForCapitalImprovements",I+"PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities",I+"PurchaseOfPropertyPlantAndEquipment"]
+CPX=[G+"PaymentsToAcquirePropertyPlantAndEquipment",G+"PaymentsToAcquireOilAndGasPropertyAndEquipment",G+"PaymentsToAcquireOilAndGasProperty",G+"PaymentsToAcquireProductiveAssets",G+"PaymentsForCapitalImprovements",I+"PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities",I+"PurchaseOfPropertyPlantAndEquipment"]
 DA=[G+"DepreciationDepletionAndAmortization",G+"DepreciationAndAmortization",G+"DepreciationAmortizationAndAccretionNet",G+"OtherDepreciationAndAmortization",I+"DepreciationAndAmortisationExpense",I+"DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss"]
 SBC=[G+"ShareBasedCompensation"]
 EQ=[G+"StockholdersEquity",G+"StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",I+"EquityAttributableToOwnersOfParent",I+"Equity"]
@@ -253,7 +253,7 @@ def extras(F,x,row,unit,E,P,fin):
     if not ends: return det
     def amap(keys):
         a=merged(F,keys,unit); return annual_map(a) if a else {}
-    oa=amap(OPI); na=amap(NI); ca=amap(OCF); xa=amap(CPX); sa=amap(SBC); ga=amap(GP)
+    oa=amap(OPI) or amap([G+'IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest',G+'IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments']); na=amap(NI); ca=amap(OCF); xa=amap(CPX); sa=amap(SBC); ga=amap(GP)
     sh_arr=merged(F,SHR,'shares') if any(k in F for k in SHR) else []
     if not sh_arr:
         for k in SHR:
@@ -267,7 +267,7 @@ def extras(F,x,row,unit,E,P,fin):
         o=oa.get(e); n=na.get(e); c=ca.get(e); cx=xa.get(e); s=sa.get(e); g=ga.get(e)
         if o is not None: y['opi']=o; y['opm']=o/r if r else None
         if n is not None: y['ni']=n
-        if c is not None: y['fcf']=c-(cx or 0); y['fcfm']=y['fcf']/r if r else None
+        if c is not None and (cx is not None or not xa): y['fcf']=c-(cx or 0); y['fcfm']=y['fcf']/r if r else None
         if s is not None: y['sbc']=s
         if g is not None and r: y['gm']=g/r
         shv=nearest(sha,e,15)
@@ -421,7 +421,10 @@ DIV=[G+'PaymentsOfDividends',G+'PaymentsOfDividendsCommonStock',I+'DividendsPaid
 ACQ=[G+'PaymentsToAcquireBusinessesNetOfCashAcquired']
 DISS=[G+'ProceedsFromIssuanceOfLongTermDebt']; DREP=[G+'RepaymentsOfLongTermDebt']
 INTX=[G+'InterestExpense',G+'InterestExpenseNonoperating',I+'FinanceCosts']
+def has_capex(F):
+    return any(k in F and any(F[k].values()) for k in CPX)
 def statements(F,unit,fin):
+    capx=has_capex(F)
     rev=annual_map(merged(F,REV,unit,order_by_latest=True))
     ends=sorted(rev)[-5:]
     if not ends: return None
@@ -452,7 +455,7 @@ def statements(F,unit,fin):
         if v is not None: y['eps']=v
         v=nearest(shm,e,15)
         if v: y['sh']=v
-        if 'ocf' in y: y['fcf']=y['ocf']-(y.get('cpx') or 0)
+        if 'ocf' in y and ('cpx' in y or not capx): y['fcf']=y['ocf']-(y.get('cpx') or 0)
         out.append(y)
     # split adjustment: rescale per-share history to the latest share count basis
     last=next((y['sh'] for y in reversed(out) if y.get('sh')),None)
@@ -615,6 +618,10 @@ for x in u:
     f=f'facts/{t}.json'
     if not os.path.exists(f): issues[t]='no facts'; rows.append(row); continue
     F=json.load(open(f))
+    if not any(k in F for k in REV) and G+'InterestIncomeExpenseNet' in F and G+'NoninterestIncome' in F:
+        A={(e.get('start'),e['end']):e for e in dedupe(F[G+'InterestIncomeExpenseNet'].get('USD',[]))}
+        B={(e.get('start'),e['end']):e for e in dedupe(F[G+'NoninterestIncome'].get('USD',[]))}
+        F[G+'Revenues']={'USD':[dict(A[k],val=A[k]['val']+B[k]['val']) for k in A if k in B]}
     pr=pick_rev_merged(F) or pick_rev(F)
     if not pr: issues[t]='no revenue'; rows.append(row); continue
     E,rev,revp,arr,unit,rk=pr
@@ -638,7 +645,9 @@ for x in u:
         if cor is not None and 0<cor<rev: gp=rev-cor
     if gp is not None: row['gm']=gp/rev
     if ni is not None: row['nm']=ni/rev
-    if ocf is not None:
+    ppe_=inst(F,[G+'PropertyPlantAndEquipmentNet'],None,unit); as_=inst(F,[G+'Assets'],None,unit)
+    if ocf is not None and cpx is None and (has_capex(F) or (ppe_ and as_ and ppe_>0.2*as_)): row['fcfx']=1
+    elif ocf is not None:
         fcf=ocf-(cpx or 0); row['fcf']=fcf; row['fcfm']=fcf/rev
     if sbc is not None: row['sbc']=sbc/rev
     bd=latest_inst_date(F,EQ,unit)
@@ -676,11 +685,19 @@ for x in u:
             row['nde']=(debt-cash)/opi; row['ndx']=1
     # valuation (USD reporters only)
     sh,sd=shares(F)
+    if sh and sd and (D(E)-D(sd)).days>400: sh=None
     if not sh:
         w=F.get(G+'WeightedAverageNumberOfDilutedSharesOutstanding')
         if w:
             arr=[e for e in dedupe(next(iter(w.values()))) if e.get('start') and 80<=(D(e['end'])-D(e['start'])).days<=100]
             if arr: sh=max(arr,key=lambda e:e['end'])['val']; row['shx']=1
+    if not sh:
+        ea=merged(F,EPS,'USD/shares'); na_=annual_map(merged(F,NI,unit)) if any(k in F for k in NI) else {}
+        em=annual_map(ea) if ea else {}
+        cand=[e for e in em if e in na_ and em[e] and em[e]>0 and na_[e]>0]
+        if cand:
+            le=max(cand)
+            if (D(E)-D(le)).days<500: sh=na_[le]/em[le]; row['shx']=1
     if t=='BRK-B':
         sh=None
         w=F.get(G+'WeightedAverageNumberOfDilutedSharesOutstanding')
@@ -695,6 +712,11 @@ for x in u:
         row['revbad']=1
         for k in ('rg','cagr3','opm','gm','nm','fcfm','sbc','ps'): row.pop(k,None)
     fin=bank_like(x)
+    if x.get('sub') in ('Managed Health Care',) and not fin:
+        row['float']=1
+        for k in ('fcf','fcfm','fy'): row.pop(k,None)
+    if not fin and ((row.get('fy') or 0)>0.4 or (row.get('ey') or 0)>0.5):
+        row['vbad']=1
     row['bank']=1 if fin else None
     if fin:
         for k in ('fcf','fcfm','fy','nde','opm'): row.pop(k,None)
@@ -703,7 +725,10 @@ for x in u:
         det=extras(F,x,row,unit,E,P,fin)
     except Exception as ex:
         det={}; issues[t]='history: '+str(ex)[:60]
-    if fin: row.pop('fya',None)
+    if fin or row.get('float'):
+        for k in ('fya','fcfa','fcfam'): row.pop(k,None)
+    if row.get('vbad'):
+        for k in ('fy','fya','ey','ps','psh','psmed'): row.pop(k,None)
     if not row.get('revbad'):
         try:
             st=statements(F,unit,fin)
