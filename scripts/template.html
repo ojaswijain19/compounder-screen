@@ -854,7 +854,7 @@ function route(){
   document.querySelectorAll('nav.tabs a').forEach(a=>{ if(a.dataset.v===v)a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   $('#method').hidden=(v!=='screen');
   if(v==='market')viewMarket(); else if(v==='compare')viewCompare(); else if(v==='portfolio')viewPortfolio(); else if(v==='stock')viewStock(t); else if(v==='screen')viewScreen(); else viewToday();
-  enterView(); updCmpCount(); save();
+  enterView(); updCmpCount(); save(); if(typeof pollLive==='function')setTimeout(pollLive,300);
 }
 function go(h){ if(location.hash==='#'+h)route(); else location.hash=h; }
 
@@ -2275,7 +2275,7 @@ function renderLive(r,update){
   }
   roll(el.querySelector('.lpv'),L.p,fp); el.querySelector('.lpc').innerHTML=chgHTML(L.chg);
   const x=el.querySelector('.lpx'); if(x&&isN(L.ext))x.innerHTML='after hours '+chgHTML(L.ext);
-  el.querySelector('.lpt').textContent=`${L.phase==='close'?'As of':'Last trade'} ${etT(new Date(L.ts*1e3))}${fresh?' · refreshes about every 10 min':''}${isN(L.hi)&&isN(L.lo)?` · day range $${L.lo.toFixed(2)}–$${L.hi.toFixed(2)}`:''}`;
+  el.querySelector('.lpt').textContent=`${L.phase==='close'?'As of':'Last trade'} ${etT(new Date(L.ts*1e3))}${fresh?(CFG.live&&Date.now()-LIVEAT<9e4?' · updates every 30 seconds':' · refreshes about every 10 min'):''}${isN(L.hi)&&isN(L.lo)?` · day range $${L.lo.toFixed(2)}–$${L.hi.toFixed(2)}`:''}`;
   const sp=(L.sp||[]).filter(isN); const box=el.querySelector('.lpch');
   if(sp.length<3){ box.innerHTML=''; return; }
   const R=QUOTES.reg||[], a=Math.min(QUOTES.p0||L.t0,L.t0||Infinity), z=Math.max(R[1]?R[1]+4*3600:0,L.ts), W=600,H=110;
@@ -2377,6 +2377,22 @@ function renderStory(r,dd){
   let raf; sc.addEventListener('scroll',()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ const c=cur(); box.querySelectorAll('[data-sd]').forEach((d,i)=>d.classList.toggle('on',i===c)); }); },{passive:true});
   reveal(box);
 }
+
+
+/* ---------- truly live prices through the live-quote service (every 30 seconds) ---------- */
+let LIVEAT=0, liveBusy=false;
+function liveTickers(){ const v=document.body.dataset.v; if(v==='stock')return [decodeURIComponent(location.hash.slice(3))]; if(v==='today')return myTickers().slice(0,60); if(v==='portfolio')return PF.h.map(h=>h.t).slice(0,60); return []; }
+async function pollLive(){
+  if(!CFG.live||liveBusy)return; const t=liveTickers().filter(x=>rows.some(r=>r.t===x)); if(!t.length)return;
+  liveBusy=true;
+  try{ const r=await fetch(CFG.live+'?s='+encodeURIComponent(t.join(','))); if(r.ok){ const q=await r.json(); if(q&&q.s&&Object.keys(q.s).length){
+      if(!QUOTES)QUOTES={t:q.t,s:{},reg:q.reg,p0:null};
+      Object.assign(QUOTES.s,q.s); if(q.reg)QUOTES.reg=q.reg; QUOTES.t=Math.max(QUOTES.t||0,q.t);
+      const f=Object.values(q.s).map(x=>x[7]).filter(Boolean); if(f.length)QUOTES.p0=Math.min(QUOTES.p0||Infinity,...f);
+      LIVEAT=Date.now(); onQuotes(); } } }catch(e){}
+  liveBusy=false;
+}
+setInterval(()=>{ if(document.visibilityState==='visible'&&SESSION.st!=='closed')pollLive(); },30000);
 
 /* ---------- boot ---------- */
 function load(){ try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.w)return {...JSON.parse(JSON.stringify(DEFAULTS)),...s};}catch(e){} return JSON.parse(JSON.stringify(DEFAULTS)); }

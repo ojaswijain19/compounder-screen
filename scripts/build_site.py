@@ -5,6 +5,8 @@ sb_url=os.environ.get('SUPABASE_URL','').strip(); sb_key=os.environ.get('SUPABAS
 cfg={'data':'data.json','detail':'detail.json'}
 if sb_url and sb_key: cfg['sb']={'url':sb_url,'key':sb_key}
 import json as _j
+live=os.environ.get('LIVE_URL','').strip()
+if live: cfg['live']=live
 t=t.replace('/*CONFIG*/','window.SCREEN_CFG='+_j.dumps(cfg)+';')
 i=t.index('<div class="page">')
 head,body=t[:i],t[i:]
