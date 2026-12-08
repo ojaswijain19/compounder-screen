@@ -13,7 +13,7 @@ if "--force" not in sys.argv:
     mins=now.hour*60+now.minute
     if now.weekday()>=5 or now.date().isoformat() in HOL or not (3*60+50 <= mins <= 20*60+15):
         print("outside US trading sessions (ET %s), skipping" % now.strftime("%a %H:%M")); sys.exit(0)
-tick=[x["t"] for x in json.load(open(uni))]
+tick=[x["t"] for x in json.load(open(uni))]+["INR=X"]
 S={}; p0=p1=None; reg=None
 def r4(v): return None if v is None else float(f"{v:.5g}")
 for i in range(0,len(tick),20):
